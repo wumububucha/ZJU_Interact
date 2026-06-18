@@ -1,0 +1,35 @@
+# Temporary local clones and tool caches
+.tmp-*/
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Archives and generated bundles
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz

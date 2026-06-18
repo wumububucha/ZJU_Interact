@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zhejiang University Campus Map App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main id="app" class="app">
+      <section id="mapView" class="view map-view">
+        <header class="app-header">
+          <div class="brand-row">
+            <div class="compass-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 2 8.7 13.1 2 16l11.1-3.3L16 22l3.3-11.1L22 8l-9.3 2.8L12 2Z"/></svg>
+            </div>
+            <div>
+              <p class="brand-title">ZHEJIANG UNIVERSITY</p>
+              <p class="brand-subtitle">Zijingang Campus Explorer</p>
+            </div>
+          </div>
+          <div class="visit-chip">
+            <span class="pin-icon">◆</span>
+            <span><strong id="checkCount">0</strong><em>/7</em></span>
+          </div>
+        </header>
+
+        <div class="top-progress" aria-label="Check-in progress">
+          <div id="topProgressBar"></div>
+        </div>
+
+        <section class="map-stage" aria-label="Interactive Zijingang Campus map">
+          <div id="toast" class="toast" hidden>
+            <strong>Checked in!</strong>
+            <span id="toastName"></span>
+          </div>
+
+          <svg id="campusMap" viewBox="0 0 800 600" role="img" aria-label="Map of Zhejiang University Zijingang campus">
+            <defs>
+              <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="10" result="blur" />
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <filter id="pinGlow" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <radialGradient id="groundGrad" cx="50%" cy="50%" r="70%">
+                <stop offset="0%" stop-color="#0f1e36" />
+                <stop offset="100%" stop-color="#07101f" />
+              </radialGradient>
+              <radialGradient id="lakeGrad" cx="50%" cy="45%" r="55%">
+                <stop offset="0%" stop-color="#0a4080" stop-opacity="0.9" />
+                <stop offset="60%" stop-color="#062855" stop-opacity="0.85" />
+                <stop offset="100%" stop-color="#041830" stop-opacity="0.8" />
+              </radialGradient>
+              <linearGradient id="buildingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1a2e50" />
+                <stop offset="100%" stop-color="#112040" />
+              </linearGradient>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f5c518" />
+                <stop offset="100%" stop-color="#e8a800" />
+              </linearGradient>
+              <linearGradient id="greenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#1a3d28" />
+                <stop offset="100%" stop-color="#0f2418" />
+              </linearGradient>
+            </defs>
+
+            <rect width="800" height="600" fill="url(#groundGrad)" />
+            <rect x="30" y="30" width="740" height="540" rx="4" fill="none" stroke="rgba(245,197,24,0.12)" stroke-width="1.5" stroke-dasharray="8 4" />
+
+            <ellipse cx="400" cy="440" rx="120" ry="45" fill="url(#greenGrad)" opacity="0.7" />
+            <ellipse cx="120" cy="200" rx="65" ry="40" fill="url(#greenGrad)" opacity="0.6" />
+            <ellipse cx="680" cy="260" rx="50" ry="35" fill="url(#greenGrad)" opacity="0.6" />
+            <ellipse cx="650" cy="490" rx="55" ry="30" fill="url(#greenGrad)" opacity="0.5" />
+            <ellipse cx="100" cy="480" rx="45" ry="30" fill="url(#greenGrad)" opacity="0.5" />
+
+            <line x1="400" y1="30" x2="400" y2="570" class="road major" />
+            <line x1="30" y1="300" x2="770" y2="300" class="road major" />
+            <line x1="200" y1="30" x2="200" y2="570" class="road minor" />
+            <line x1="600" y1="30" x2="600" y2="570" class="road minor" />
+            <line x1="30" y1="150" x2="770" y2="150" class="road minor" />
+            <line x1="30" y1="450" x2="770" y2="450" class="road minor" />
+            <line x1="200" y1="150" x2="400" y2="300" class="road path" />
+            <line x1="600" y1="150" x2="400" y2="300" class="road path" />
+            <line x1="200" y1="450" x2="400" y2="300" class="road path" />
+            <line x1="600" y1="450" x2="400" y2="300" class="road path" />
+
+            <ellipse cx="310" cy="290" rx="95" ry="72" fill="url(#lakeGrad)" />
+            <ellipse cx="310" cy="290" rx="95" ry="72" fill="none" stroke="rgba(100,180,255,0.2)" stroke-width="1.5" />
+            <line x1="265" y1="278" x2="310" y2="278" class="lake-line" />
+            <line x1="255" y1="290" x2="330" y2="290" class="lake-line dim" />
+            <line x1="265" y1="302" x2="320" y2="302" class="lake-line" />
+            <text x="310" y="295" text-anchor="middle" class="lake-label">Qizhen Lake</text>
+
+            <g id="backgroundBuildings"></g>
+            <text x="400" y="300" text-anchor="middle" class="watermark">ZJU</text>
+            <g id="interactiveLayer"></g>
+
+            <g transform="translate(735,540)" class="compass-rose">
+              <circle r="22" />
+              <text x="0" y="-10" text-anchor="middle">N</text>
+              <line x1="0" y1="-6" x2="0" y2="8" />
+              <line x1="-6" y1="0" x2="6" y2="0" />
+            </g>
+
+            <g transform="translate(50,562)" class="scale-bar">
+              <rect width="80" height="4" rx="2" class="scale-bg" />
+              <rect width="40" height="4" rx="2" class="scale-fill" />
+              <text x="0" y="-4">0</text>
+              <text x="40" y="-4">250m</text>
+              <text x="80" y="-4">500m</text>
+            </g>
+          </svg>
+
+          <aside class="legend" aria-label="Map legend">
+            <div><i style="--c:#4a9eff"></i>Academic</div>
+            <div><i style="--c:#4caf7d"></i>Nature</div>
+            <div><i style="--c:#f5c518"></i>Landmark</div>
+            <div><i style="--c:#c084fc"></i>Cultural</div>
+            <div><i style="--c:#fb923c"></i>Sports</div>
+          </aside>
+
+          <div class="zoom-controls">
+            <button id="zoomIn" aria-label="Zoom in">+</button>
+            <button id="zoomOut" aria-label="Zoom out">−</button>
+            <button id="resetMap" aria-label="Reset map">⌂</button>
+          </div>
+        </section>
+
+        <footer class="check-panel">
+          <div id="progressDots" class="progress-dots"></div>
+          <p id="progressLabel"><strong>0</strong>/7 locations visited</p>
+          <button id="getPassBtn" class="reward-btn" hidden>Get Pass</button>
+        </footer>
+      </section>
+
+      <section id="publicationView" class="view publication-view" hidden>
+        <div class="pass-hero">
+          <div class="award-badge">🏅</div>
+          <p class="brand-title">ZHEJIANG UNIVERSITY</p>
+          <h1>Campus Explorer</h1>
+          <h2>探索者证书</h2>
+          <p id="passDate"></p>
+        </div>
+        <div class="gold-divider"></div>
+        <section class="pass-list">
+          <p class="pass-kicker">七处印记 · SEVEN IMPRESSIONS</p>
+          <p class="pass-subtitle">A curated journey through the heart of ZJU</p>
+          <div id="passCards"></div>
+        </section>
+        <div class="pass-actions">
+          <button id="exploreAgain">Explore Again</button>
+          <button id="savePass">Save Pass</button>
+        </div>
+      </section>
+
+      <div id="completionOverlay" class="completion-overlay" hidden>
+        <div class="completion-card">
+          <div class="trophy">🎖</div>
+          <h2>Campus Conquered!</h2>
+          <p>You've visited all 7 landmark locations.<br />Your digital campus pass is ready.</p>
+          <button id="viewPass">View Your Campus Pass →</button>
+          <button id="continueExploring">Continue Exploring</button>
+        </div>
+      </div>
+
+      <div id="modal" class="modal" hidden>
+        <div class="modal-backdrop"></div>
+        <article class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+          <div id="modalImage" class="modal-image">
+            <button id="closeModal" class="modal-close" aria-label="Close">×</button>
+            <div id="modalCategory" class="category-badge"></div>
+            <div class="modal-title">
+              <p id="modalNameZh"></p>
+              <h2 id="modalTitle"></h2>
+            </div>
+          </div>
+          <div class="modal-content">
+            <p id="modalDescription" class="modal-desc"></p>
+            <p id="modalDetails" class="detail-box"></p>
+            <div class="meta-grid">
+              <div><span>Hours</span><strong id="modalHours"></strong></div>
+              <div><span>Established</span><strong id="modalEstablished"></strong></div>
+            </div>
+            <p id="modalFact" class="fact-box"></p>
+            <button id="checkInBtn" class="check-in-btn"></button>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
