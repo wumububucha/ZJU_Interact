@@ -1,0 +1,2425 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>浙大校园探索器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@500;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-primary: #003F88;
+      --color-accent: #C9A84C;
+      --color-surface: #F7F6F2;
+      --color-paper: #FAF3E0;
+      --color-ink: #1A1A1A;
+      --color-muted: #888888;
+      --color-red-stamp: #C0392B;
+      --shadow-sm: 0 8px 24px rgba(0, 0, 0, .08);
+      --shadow-lg: 0 20px 60px rgba(0, 63, 136, .2);
+      --nav-h: 56px;
+      --radius: 14px;
+      --serif: "Noto Serif SC", serif;
+      --sans: "Noto Sans SC", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #dfe5ec; color: var(--color-ink); font-family: var(--sans); }
+    body { display: grid; place-items: center; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    svg { display: block; }
+
+    .phone {
+      position: relative;
+      width: min(430px, 100vw);
+      height: min(932px, 100vh);
+      overflow: hidden;
+      background: var(--color-surface);
+      box-shadow: 0 24px 80px rgba(20, 34, 48, .22);
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      background: var(--color-surface);
+    }
+
+    .hidden { display: none !important; }
+
+    .top-dots {
+      position: absolute;
+      top: 22px;
+      left: 0;
+      right: 0;
+      z-index: 4;
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+    }
+    .top-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(0, 63, 136, .22);
+    }
+    .top-dots span.active { width: 18px; border-radius: 999px; background: var(--color-primary); }
+
+    .onboarding {
+      display: grid;
+      place-items: center;
+      padding: 40px 28px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 18%, rgba(201, 168, 76, .22), transparent 36%), var(--color-surface);
+    }
+
+    .on-card {
+      width: 100%;
+      max-width: 340px;
+      padding: 26px 22px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, .8);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .wechat-logo {
+      display: grid;
+      width: 94px;
+      height: 94px;
+      margin: 0 auto 22px;
+      place-items: center;
+      border-radius: 28px;
+      background: #07C160;
+      box-shadow: 0 16px 40px rgba(7, 193, 96, .25);
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    .serif { font-family: var(--serif); }
+
+    .on-card h1 {
+      margin-bottom: 8px;
+      font: 700 28px/1.2 var(--serif);
+    }
+    .on-card p { color: #676767; line-height: 1.65; }
+
+    .primary-btn, .green-btn, .ghost-btn, .outline-btn {
+      min-height: 44px;
+      border: 0;
+      border-radius: 14px;
+      font-weight: 700;
+    }
+    .primary-btn { color: white; background: var(--color-primary); }
+    .green-btn { width: 100%; color: white; background: #07C160; }
+    .ghost-btn { color: var(--color-primary); background: transparent; }
+    .outline-btn { color: var(--color-primary); border: 1px solid rgba(0, 63, 136, .28); background: white; }
+
+    .helper-text { margin: 12px 0 0; font-size: 12px; color: var(--color-muted); }
+
+    .character-step {
+      align-content: start;
+      gap: 18px;
+      padding-top: 58px;
+      overflow-y: auto;
+    }
+    .character-preview {
+      display: grid;
+      width: 160px;
+      height: 190px;
+      margin: 0 auto 8px;
+      place-items: center;
+      border-radius: 28px;
+      background: linear-gradient(180deg, #fff, #f1eadc);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.05), var(--shadow-sm);
+    }
+
+    .option-group { margin-top: 18px; text-align: left; }
+    .option-title { margin: 0 0 10px; font-weight: 700; }
+    .option-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .option {
+      min-height: 70px;
+      padding: 7px 4px;
+      border: 1.5px solid #e4dfd2;
+      border-radius: 14px;
+      color: #555;
+      background: white;
+      font-size: 12px;
+    }
+    .option svg { width: 34px; height: 34px; margin: 0 auto 4px; }
+    .option.active { border-color: var(--color-primary); color: var(--color-primary); box-shadow: 0 6px 18px rgba(0, 63, 136, .12); }
+
+    .intro-screen {
+      display: grid;
+      place-items: center;
+      padding: 36px;
+      color: white;
+      text-align: center;
+      background: radial-gradient(circle at 50% 22%, rgba(255,255,255,.18), transparent 35%), var(--color-primary);
+    }
+    .intro-screen .big-character { transform: scale(1.2); animation: idle 2s ease-in-out infinite; }
+    .intro-lines p {
+      opacity: 0;
+      margin: 12px 0 0;
+      font: 700 22px/1.25 var(--serif);
+      animation: fadeInUp .45s ease forwards;
+    }
+    .intro-lines p:nth-child(2) { animation-delay: .4s; }
+    .intro-lines p:nth-child(3) { animation-delay: .8s; }
+
+    .app-main { padding-bottom: var(--nav-h); overflow: hidden; }
+    .tab-panel {
+      height: calc(100% - var(--nav-h));
+      overflow-y: auto;
+      background: var(--color-surface);
+    }
+
+    .bottom-nav {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      height: var(--nav-h);
+      border-top: 1px solid #e8e2d5;
+      background: rgba(255,255,255,.96);
+      backdrop-filter: blur(10px);
+    }
+    .nav-item {
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 2px;
+      border: 0;
+      border-top: 2px solid transparent;
+      color: #9a9a9a;
+      background: transparent;
+      font-size: 10px;
+    }
+    .nav-item svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .nav-item.active { color: var(--color-primary); border-top-color: var(--color-primary); font-weight: 700; }
+
+    .map-tab { overflow: hidden; }
+    .map-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 48px;
+      padding: 0 16px;
+      background: var(--color-surface);
+    }
+    .map-topbar h2 { margin: 0; font: 700 18px/1 var(--serif); }
+    .paper-pill {
+      padding: 7px 12px;
+      color: white;
+      border: 0;
+      border-radius: 999px;
+      background: var(--color-primary);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .map-wrap {
+      position: relative;
+      height: calc(100% - 48px);
+      overflow: hidden;
+      background: #eee8d8;
+    }
+    .campus-map {
+      width: 100%;
+      height: 100%;
+    }
+    .map-layer {
+      position: absolute;
+      inset: 0;
+      transform-origin: center;
+      transition: transform .18s ease;
+      touch-action: none;
+    }
+    .map-wrap.grabbing { cursor: grabbing; }
+    .zoom-controls {
+      position: absolute;
+      right: 14px;
+      bottom: 132px;
+      z-index: 5;
+      display: grid;
+      gap: 6px;
+    }
+    .zoom-controls button {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      color: var(--color-accent);
+      border: 1px solid rgba(245, 197, 24, .2);
+      border-radius: 12px;
+      background: rgba(13, 26, 48, .9);
+      box-shadow: var(--shadow-sm);
+      font: 800 16px/1 var(--sans);
+    }
+    .map-building-bg {
+      fill: url(#buildingGrad);
+      stroke: rgba(30, 60, 100, .6);
+      stroke-width: .5;
+      opacity: .62;
+    }
+    .interactive-building {
+      fill: url(#buildingGrad);
+      stroke: rgba(30, 60, 100, .8);
+      stroke-width: .8;
+      transition: all .2s ease;
+    }
+    .loc-group { cursor: pointer; }
+    .loc-group.checked .interactive-building { filter: url(#softGlow); }
+    .loc-pin {
+      stroke-width: 1.5;
+      transition: all .18s ease;
+    }
+    .loc-group:hover .loc-pin,
+    .loc-group.checked .loc-pin { filter: url(#pinGlow); }
+    .loc-label-bg {
+      fill: rgba(7, 16, 31, .92);
+      stroke-width: 1;
+    }
+    .loc-label {
+      font-family: var(--sans);
+      font-size: 10px;
+      font-weight: 800;
+      text-anchor: middle;
+    }
+    .check-mark {
+      fill: #07101f;
+      font-size: 11px;
+      font-weight: 900;
+      text-anchor: middle;
+    }
+    .watermark {
+      fill: rgba(0, 48, 135, .055);
+      font-family: var(--serif);
+      font-size: 180px;
+      font-weight: 900;
+      pointer-events: none;
+    }
+    .lake-line {
+      stroke: rgba(100, 180, 255, .15);
+      stroke-width: 1;
+    }
+    .lake-label {
+      fill: rgba(100, 180, 255, .45);
+      font-size: 10px;
+      font-family: var(--sans);
+    }
+    .pin-group { cursor: pointer; }
+    .pin-core { transition: fill .2s ease, transform .2s ease; }
+    .pin-group:hover .pin-core { transform: scale(1.08); transform-origin: center; }
+    .pin-ripple { opacity: 0; transform-origin: center; }
+    .pin-group.checked .pin-ripple { animation: ripple .8s ease-out; }
+    .pin-label-bg { fill: rgba(255,255,255,.86); }
+    .pin-label { font-size: 9px; fill: var(--color-ink); font-weight: 700; }
+
+    .map-building {
+      fill: url(#buildingGrad);
+      stroke: rgba(74, 158, 255, .38);
+      stroke-width: 1;
+      filter: drop-shadow(0 10px 12px rgba(0,0,0,.18));
+    }
+
+    .map-label {
+      fill: rgba(232, 223, 200, .72);
+      font: 700 10px/1 var(--sans);
+      pointer-events: none;
+    }
+
+    .map-road-major {
+      stroke: rgba(30, 60, 100, .8);
+      stroke-width: 14;
+    }
+
+    .map-road-minor {
+      stroke: rgba(20, 45, 80, .68);
+      stroke-width: 7;
+    }
+
+    .pin-label-bg {
+      fill: rgba(7, 16, 31, .92);
+      stroke: rgba(245, 197, 24, .22);
+      stroke-width: 1;
+    }
+
+    .pin-label {
+      fill: var(--color-accent);
+      font-family: var(--sans);
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .pin-core {
+      filter: url(#pinGlow);
+    }
+
+    .map-character {
+      position: absolute;
+      width: 34px;
+      height: 44px;
+      left: 50%;
+      top: 12%;
+      transform: translate(-50%, -50%);
+      transition: left .6s ease, top .6s ease;
+      animation: idle 2s infinite ease-in-out;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .bubble {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      display: grid;
+      width: 18px;
+      height: 18px;
+      place-items: center;
+      color: var(--color-primary);
+      border-radius: 50%;
+      background: white;
+      box-shadow: var(--shadow-sm);
+      transform: translateX(-50%);
+      font-weight: 900;
+    }
+
+    .map-progress {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      left: 14px;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 10px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+    .map-progress span {
+      padding: 5px 8px;
+      color: var(--color-ink);
+      border: 1px solid rgba(245, 197, 24, .18);
+      border-radius: 999px;
+      background: rgba(7, 16, 31, .68);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+    }
+    .bar {
+      height: 6px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(232, 223, 200, .2);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.05);
+    }
+    .bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--color-primary), var(--color-accent)); transition: width .25s ease; }
+    .map-legend {
+      position: absolute;
+      top: 54px;
+      right: 14px;
+      z-index: 5;
+      display: grid;
+      gap: 6px;
+      width: max-content;
+      max-width: 132px;
+      padding: 9px 10px;
+      color: var(--color-ink);
+      border: 1px solid rgba(245, 197, 24, .14);
+      border-radius: 12px;
+      background: rgba(7, 16, 31, .68);
+      box-shadow: 0 10px 26px rgba(0,0,0,.22);
+      backdrop-filter: blur(10px);
+    }
+    .map-legend-title {
+      color: rgba(232, 223, 200, .72);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--legend-color);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--legend-color), transparent 35%);
+    }
+    .checkin-burst {
+      position: absolute;
+      inset: 0;
+      z-index: 9;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .burst-ribbon {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: var(--w);
+      height: 8px;
+      border-radius: 999px;
+      background: var(--c);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--c), transparent 25%);
+      transform: translate(-50%, -50%) rotate(var(--r));
+      animation: ribbonBurst .9s cubic-bezier(.18,.84,.25,1) forwards;
+    }
+    .burst-toast {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      min-width: 136px;
+      padding: 10px 13px;
+      color: #07101f;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--color-accent), var(--gold-dark));
+      box-shadow: 0 16px 42px rgba(245, 197, 24, .34);
+      font-size: 13px;
+      font-weight: 900;
+      text-align: center;
+      transform: translate(-50%, -50%);
+      animation: burstToast .95s ease forwards;
+    }
+    .burst-toast span {
+      display: block;
+      margin-top: 2px;
+      font-size: 10px;
+      font-weight: 800;
+      opacity: .78;
+    }
+    @keyframes ribbonBurst {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(var(--r)); }
+      18% { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(calc(var(--r) + 160deg)); }
+    }
+    @keyframes burstToast {
+      0% { opacity: 0; transform: translate(-50%, -38%) scale(.82); }
+      18%, 70% { opacity: 1; transform: translate(-50%, -64%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -92%) scale(.96); }
+    }
+    .dev-btn {
+      position: absolute;
+      left: 14px;
+      bottom: 132px;
+      z-index: 4;
+      width: 38px;
+      height: 38px;
+      border: 0;
+      border-radius: 50%;
+      background: white;
+      box-shadow: var(--shadow-sm);
+    }
+    .dev-panel {
+      position: absolute;
+      left: 14px;
+      bottom: 176px;
+      z-index: 4;
+      width: 210px;
+      padding: 12px;
+      border-radius: 16px;
+      background: white;
+      box-shadow: var(--shadow-lg);
+    }
+    .dev-panel h4 { margin: 0 0 8px; }
+    .dev-panel button {
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+      margin-top: 6px;
+      padding: 7px 8px;
+      border: 1px solid #eee;
+      border-radius: 10px;
+      background: #fafafa;
+      font-size: 12px;
+    }
+
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      background: rgba(0,0,0,.42);
+      transition: opacity .2s ease;
+    }
+    .sheet {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 31;
+      height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 26px 26px 0 0;
+      background: var(--color-surface);
+      transform: translateY(105%);
+      transition: transform .3s cubic-bezier(.4,0,.2,1);
+    }
+    .sheet.open { transform: translateY(0); }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .handle { width: 44px; height: 5px; margin: 10px auto; border-radius: 999px; background: #d8d0c1; }
+    .sheet-scroll { overflow-y: auto; padding-bottom: 96px; }
+    .illustration {
+      position: relative;
+      height: 160px;
+      margin: 0 16px;
+      overflow: hidden;
+      border-radius: 20px;
+    }
+    .stamp {
+      position: absolute;
+      right: 18px;
+      bottom: 14px;
+      width: 78px;
+      height: 78px;
+      transform: rotate(-12deg);
+    }
+    .sheet-body { padding: 16px; }
+    .title-row h2 { margin: 0; font: 800 22px/1.2 var(--serif); }
+    .title-row p { margin: 4px 0 10px; color: var(--color-muted); font-size: 13px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge { padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge.checked { color: white; background: var(--color-accent); }
+    .desc { margin: 16px 0; font-size: 15px; line-height: 1.7; }
+    .collapsible, .history-card, .message-wall {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: white;
+      box-shadow: var(--shadow-sm);
+    }
+    .collapsible-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+    .arrow { transition: transform .2s ease; }
+    .collapsible.open .arrow { transform: rotate(180deg); }
+    .collapsible-content { display: none; margin: 12px 0 0; color: #555; line-height: 1.65; }
+    .collapsible.open .collapsible-content { display: block; }
+    .history-card { border-left: 4px solid var(--color-primary); }
+    .history-card h4 { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; }
+    .year { color: white; padding: 2px 8px; border-radius: 999px; background: var(--color-primary); font-size: 12px; }
+    .message { display: grid; grid-template-columns: 32px 1fr; gap: 10px; margin-top: 12px; }
+    .avatar { display: grid; width: 32px; height: 32px; place-items: center; color: white; border-radius: 50%; background: var(--color-primary); font-weight: 700; }
+    .msg-meta { color: var(--color-muted); font-size: 11px; }
+    .msg-text { margin: 2px 0 0; font-size: 13px; line-height: 1.5; }
+    .message-input { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 14px; }
+    .message-input input { min-width: 0; padding: 10px; border: 1px solid #ded7c8; border-radius: 12px; }
+    .message-input button { padding: 0 12px; border: 0; border-radius: 12px; color: white; background: var(--color-primary); }
+    .message-input button:disabled { background: #bbb; }
+    .sheet-cta {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      padding: 12px 16px 22px;
+      background: linear-gradient(0deg, var(--color-surface) 78%, rgba(247,246,242,0));
+    }
+    .sheet-cta button { width: 100%; }
+    .distance { margin: 0 0 8px; text-align: center; color: var(--color-muted); font-size: 12px; }
+
+    .success-overlay, .newspaper-overlay, .product-sheet-backdrop, .modal-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(0,0,0,.7);
+    }
+    .success-box { color: white; text-align: center; }
+    .success-check {
+      display: grid;
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 16px;
+      place-items: center;
+      color: white;
+      border-radius: 50%;
+      background: var(--color-accent);
+      font-size: 40px;
+      animation: pop .42s cubic-bezier(.18,1.4,.4,1);
+    }
+    .success-box h2 { margin-bottom: 6px; font: 800 24px/1.2 var(--serif); }
+    .success-box p { color: var(--color-accent); font-weight: 700; }
+
+    .content-page { padding: 16px 16px 80px; }
+    .page-title { margin: 0 0 14px; font: 800 22px/1.2 var(--serif); }
+    .search-bar { display: flex; gap: 8px; align-items: center; padding: 11px 13px; border-radius: 14px; background: white; box-shadow: var(--shadow-sm); color: var(--color-muted); }
+    .filter-row { display: flex; gap: 8px; overflow-x: auto; margin: 14px -16px 12px; padding: 0 16px; }
+    .filter { flex: 0 0 auto; padding: 7px 12px; border: 0; border-radius: 999px; background: #ecebea; color: #666; font-size: 13px; }
+    .filter.active { color: white; background: var(--color-primary); }
+    .activity-list { display: grid; gap: 12px; }
+    .activity-card {
+      position: relative;
+      padding: 15px 14px 14px 18px;
+      overflow: hidden;
+      border-radius: 12px;
+      background: white;
+      box-shadow: var(--shadow-sm);
+    }
+    .activity-card::before { position: absolute; inset: 0 auto 0 0; width: 4px; content: ""; background: var(--college); }
+    .college { color: var(--college); font-size: 10px; font-weight: 900; }
+    .activity-card h3 { margin: 4px 32px 8px 0; font: 700 16px/1.35 var(--serif); }
+    .activity-card .meta { color: var(--color-muted); font-size: 12px; }
+    .activity-card .summary { display: -webkit-box; margin: 9px 0 0; overflow: hidden; color: #555; font-size: 13px; line-height: 1.5; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .heart {
+      position: absolute;
+      top: 14px;
+      right: 12px;
+      width: 30px;
+      height: 30px;
+      border: 0;
+      border-radius: 50%;
+      color: #bbb;
+      background: #f3f3f3;
+      font-size: 17px;
+    }
+    .heart.saved { color: #e94560; }
+
+    .anniv-banner {
+      display: grid;
+      place-items: center;
+      height: 200px;
+      margin-bottom: 18px;
+      border-radius: 18px;
+      color: white;
+      background: linear-gradient(135deg, var(--color-primary), #1A5EA8);
+      box-shadow: var(--shadow-lg);
+    }
+    .medallion { width: 126px; height: 126px; margin-bottom: 8px; }
+    .anniv-banner p { margin: 0; font-size: 13px; letter-spacing: 2px; }
+    .timeline { display: flex; gap: 12px; overflow-x: auto; margin: 0 -16px 20px; padding: 0 16px; }
+    .timeline-card {
+      flex: 0 0 160px;
+      height: 200px;
+      padding: 14px;
+      border-radius: 14px;
+      background: white;
+      box-shadow: var(--shadow-sm);
+    }
+    .timeline-card .year-big { color: var(--color-primary); font: 800 28px/1 var(--serif); }
+    .timeline-card hr { border: 0; border-top: 2px solid var(--color-primary); margin: 10px 0; }
+    .timeline-card h3 { margin: 0 0 8px; font-size: 14px; line-height: 1.35; }
+    .timeline-card p { color: var(--color-muted); font-size: 11px; line-height: 1.45; }
+    .trivia-grid { columns: 2; column-gap: 10px; }
+    .trivia-card {
+      display: inline-block;
+      width: 100%;
+      margin: 0 0 10px;
+      padding: 12px;
+      border-left: 4px solid var(--c);
+      border-radius: 12px;
+      background: white;
+      box-shadow: var(--shadow-sm);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .merch-banner {
+      display: grid;
+      grid-template-columns: 1fr 132px;
+      gap: 10px;
+      align-items: center;
+      padding: 18px;
+      border-radius: 18px;
+      background: #FDF6E8;
+      box-shadow: var(--shadow-sm);
+    }
+    .merch-banner h2 { margin: 0 0 6px; font: 800 20px var(--serif); }
+    .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .product-card { overflow: hidden; border-radius: 12px; background: white; box-shadow: var(--shadow-sm); }
+    .product-illus { position: relative; display: grid; height: 112px; place-items: center; background: #fbf3e5; }
+    .product-illus svg { width: 74px; height: 74px; }
+    .cat-badge { position: absolute; right: 8px; bottom: 8px; padding: 3px 7px; border-radius: 999px; background: white; color: var(--color-primary); font-size: 10px; font-weight: 700; }
+    .product-info { padding: 10px; }
+    .product-info h3 { min-height: 38px; margin: 0 0 5px; font: 700 14px/1.35 var(--serif); }
+    .price { margin: 0 0 8px; color: var(--color-primary); font-weight: 900; }
+    .small-btn { width: 100%; min-height: 32px; border-radius: 10px; font-size: 12px; }
+    .notice { margin: 18px 0 0; text-align: center; color: var(--color-muted); font-size: 13px; }
+
+    .profile-hero {
+      padding: 24px 20px;
+      color: white;
+      background: var(--color-primary);
+    }
+    .profile-row { display: flex; align-items: center; gap: 14px; }
+    .profile-avatar { display: grid; width: 56px; height: 56px; place-items: center; border-radius: 50%; background: white; }
+    .profile-row h2 { margin: 0 0 2px; font-size: 18px; }
+    .role { color: var(--color-accent); font-size: 12px; }
+    .profile-section { margin: 16px; padding: 14px; border-radius: 16px; background: white; box-shadow: var(--shadow-sm); }
+    .profile-section h3 { margin: 0 0 12px; font: 800 18px/1.2 var(--serif); }
+    .mini-map { height: 200px; border-radius: 14px; overflow: hidden; background: #eee8d8; }
+    .record-list { display: grid; gap: 10px; }
+    .record { display: grid; grid-template-columns: 10px 1fr; gap: 9px; align-items: start; }
+    .record-dot { width: 9px; height: 9px; margin-top: 6px; border-radius: 50%; background: var(--color-accent); }
+    .empty-state { display: grid; place-items: center; min-height: 120px; color: var(--color-muted); text-align: center; }
+    .archive-scroll { display: flex; gap: 10px; overflow-x: auto; }
+    .paper-thumb { flex: 0 0 120px; height: 170px; padding: 10px; border-radius: 10px; background: var(--color-paper); box-shadow: var(--shadow-sm); font-family: var(--serif); font-size: 10px; }
+    .pill-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+    .pill-tabs button { padding: 7px 13px; border: 0; border-radius: 999px; background: #eee; }
+    .pill-tabs button.active { color: white; background: var(--color-primary); }
+
+    .product-sheet-backdrop, .modal-overlay { background: rgba(0,0,0,.45); align-items: end; }
+    .product-sheet, .checkin-modal {
+      width: 100%;
+      max-height: 78vh;
+      overflow-y: auto;
+      padding: 18px;
+      border-radius: 24px 24px 0 0;
+      background: var(--color-surface);
+    }
+    .checkin-modal textarea { width: 100%; min-height: 92px; padding: 12px; border: 1px solid #ddd1bd; border-radius: 14px; resize: none; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+
+    .newspaper-overlay { z-index: 70; display: block; overflow-y: auto; background: rgba(12,18,28,.92); }
+    .newspaper-close {
+      position: sticky;
+      top: 12px;
+      z-index: 2;
+      display: block;
+      width: 38px;
+      height: 38px;
+      margin: 0 0 8px auto;
+      color: white;
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 50%;
+      background: rgba(0,0,0,.35);
+      font-size: 22px;
+    }
+    .newspaper {
+      position: relative;
+      width: 350px;
+      min-height: 560px;
+      margin: 0 auto 18px;
+      padding: 20px;
+      background:
+        repeating-linear-gradient(0deg, rgba(0,0,0,.018) 0 1px, transparent 1px 4px),
+        var(--color-paper);
+      box-shadow: 0 4px 24px rgba(0,0,0,.3);
+      font-family: var(--serif);
+    }
+    .masthead { text-align: center; }
+    .masthead h1 { margin: 0; font-size: 28px; letter-spacing: 4px; }
+    .masthead .en { margin: 4px 0; color: #777; font-size: 9px; letter-spacing: 3px; }
+    .double-rule { height: 5px; border-top: 2px solid var(--color-ink); border-bottom: 1px solid var(--color-ink); }
+    .date-line, .quote { margin: 7px 0; color: #666; font-size: 11px; }
+    .quote { font-style: italic; }
+    .paper-section { border-top: 1px solid #1a1a1a; padding-top: 9px; margin-top: 10px; }
+    .column-label { color: var(--color-primary); font: 900 10px/1 var(--sans); letter-spacing: 2px; }
+    .headline { margin: 6px 0 4px; font-size: 20px; line-height: 1.25; }
+    .byline { color: #777; font-size: 10px; }
+    .paper-text { font-size: 13px; line-height: 1.8; }
+    .paper-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .paper-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .paper-grid-3 .paper-text { font-size: 11px; line-height: 1.55; }
+    .blank-paper { display: grid; min-height: 250px; place-items: center; text-align: center; border: 1px dashed #b6a989; }
+    .red-stamp { position: absolute; right: 20px; bottom: 34px; width: 72px; height: 72px; transform: rotate(-8deg); opacity: .92; }
+    .paper-footer { display: flex; justify-content: space-between; margin-top: 18px; padding-top: 8px; border-top: 1px solid #1a1a1a; color: #777; font-size: 9px; }
+    .newspaper-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 350px; margin: 0 auto 24px; }
+
+    .toast-small {
+      position: absolute;
+      left: 50%;
+      bottom: 82px;
+      z-index: 90;
+      padding: 9px 13px;
+      color: white;
+      border-radius: 999px;
+      background: rgba(0, 63, 136, .94);
+      transform: translateX(-50%);
+      font-size: 13px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    @keyframes idle { 0%,100% { transform: translate(-50%, -50%) translateY(0); } 50% { transform: translate(-50%, -50%) translateY(-2px); } }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes ripple { 0% { opacity: .75; transform: scale(1); } 100% { opacity: 0; transform: scale(2.1); } }
+    @keyframes pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+
+    @media (min-width: 768px) {
+      .phone { width: 430px; height: min(932px, 100vh); }
+    }
+
+    @media print {
+      body { background: white; }
+      body * { visibility: hidden; }
+      #newspaperCard, #newspaperCard * { visibility: visible; }
+      #newspaperCard { position: absolute; left: 0; top: 0; box-shadow: none; }
+    }
+
+    /* Figma Make inspired visual pass: deep ZJU blue, ceremonial gold, luminous map UI */
+    :root {
+      --color-primary: #003087;
+      --color-accent: #f5c518;
+      --color-surface: #07101f;
+      --color-paper: #0d1a30;
+      --color-ink: #e8dfc8;
+      --color-muted: #7a9abf;
+      --color-red-stamp: #d24b3f;
+      --gold-dark: #e8a800;
+      --panel: rgba(13, 26, 48, .92);
+      --panel-soft: rgba(26, 46, 80, .45);
+      --line: rgba(245, 197, 24, .16);
+      --shadow-sm: 0 12px 32px rgba(0, 0, 0, .28);
+      --shadow-lg: 0 24px 80px rgba(0, 0, 0, .48), 0 0 48px rgba(245, 197, 24, .08);
+    }
+
+    html,
+    body {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(0, 48, 135, .28), transparent 32%),
+        #030813;
+      color: var(--color-ink);
+    }
+
+    .phone {
+      background:
+        radial-gradient(circle at 50% -8%, rgba(245, 197, 24, .08), transparent 34%),
+        linear-gradient(160deg, #07101f 0%, #0a1428 52%, #07101f 100%);
+      border-right: 1px solid rgba(245, 197, 24, .12);
+      border-left: 1px solid rgba(245, 197, 24, .12);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .55);
+    }
+
+    .screen,
+    .tab-panel,
+    .app-main {
+      background:
+        radial-gradient(circle at 50% -10%, rgba(0, 48, 135, .28), transparent 34%),
+        #07101f;
+      color: var(--color-ink);
+    }
+
+    .onboarding {
+      background:
+        radial-gradient(circle at 50% 18%, rgba(245, 197, 24, .18), transparent 36%),
+        linear-gradient(160deg, #07101f, #0d1a30 58%, #07101f);
+    }
+
+    .on-card {
+      color: var(--color-ink);
+      border: 1px solid rgba(245, 197, 24, .18);
+      background: linear-gradient(160deg, rgba(13, 26, 48, .96), rgba(7, 16, 31, .98));
+      box-shadow: var(--shadow-lg);
+    }
+
+    .on-card h1,
+    .page-title,
+    .map-topbar h2,
+    .title-row h2,
+    .profile-section h3,
+    .merch-banner h2,
+    .activity-card h3,
+    .product-info h3 {
+      color: var(--color-ink);
+      text-shadow: 0 0 18px rgba(245, 197, 24, .08);
+    }
+
+    .on-card p,
+    .helper-text,
+    .title-row p,
+    .desc,
+    .timeline-card p,
+    .activity-card .summary,
+    .msg-text,
+    .notice {
+      color: #9ab8d0;
+    }
+
+    .top-dots span {
+      background: rgba(245, 197, 24, .18);
+    }
+
+    .top-dots span.active {
+      background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+      box-shadow: 0 0 12px rgba(245, 197, 24, .38);
+    }
+
+    .wechat-logo,
+    .character-preview {
+      border: 1px solid rgba(245, 197, 24, .18);
+      background: linear-gradient(160deg, #102342, #07101f);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.03), 0 20px 54px rgba(0,0,0,.35);
+    }
+
+    .green-btn {
+      background: linear-gradient(135deg, #07C160, #008e47);
+      box-shadow: 0 8px 24px rgba(7, 193, 96, .26);
+    }
+
+    .primary-btn,
+    .paper-pill,
+    .message-input button {
+      color: #07101f;
+      background: linear-gradient(135deg, var(--color-accent), var(--gold-dark));
+      box-shadow: 0 4px 20px rgba(245, 197, 24, .35);
+    }
+
+    .outline-btn,
+    .filter,
+    .option,
+    .pill-tabs button {
+      color: #b8cfdf;
+      border: 1px solid rgba(245, 197, 24, .16);
+      background: rgba(26, 46, 80, .42);
+    }
+
+    .option.active,
+    .filter.active,
+    .pill-tabs button.active {
+      color: #07101f;
+      border-color: rgba(245, 197, 24, .7);
+      background: linear-gradient(135deg, var(--color-accent), var(--gold-dark));
+      box-shadow: 0 0 18px rgba(245, 197, 24, .22);
+    }
+
+    .intro-screen {
+      background:
+        radial-gradient(circle at 50% 24%, rgba(245, 197, 24, .14), transparent 34%),
+        linear-gradient(160deg, #003087, #07101f);
+    }
+
+    .map-topbar {
+      background: linear-gradient(to bottom, rgba(7, 16, 31, .98) 74%, rgba(7, 16, 31, .65));
+      border-bottom: 1px solid rgba(245, 197, 24, .08);
+    }
+
+    .map-wrap {
+      background: #07101f;
+    }
+
+    .bottom-nav {
+      border-top: 1px solid rgba(245, 197, 24, .12);
+      background: rgba(7, 16, 31, .94);
+      box-shadow: 0 -18px 34px rgba(0,0,0,.24);
+    }
+
+    .nav-item {
+      color: #6f89aa;
+    }
+
+    .nav-item.active {
+      color: var(--color-accent);
+      border-top-color: var(--color-accent);
+      text-shadow: 0 0 14px rgba(245, 197, 24, .22);
+    }
+
+    .map-progress,
+    .dev-panel,
+    .search-bar,
+    .activity-card,
+    .timeline-card,
+    .trivia-card,
+    .product-card,
+    .profile-section,
+    .collapsible,
+    .history-card,
+    .message-wall,
+    .product-sheet,
+    .checkin-modal {
+      color: var(--color-ink);
+      border: 1px solid rgba(245, 197, 24, .12);
+      background: var(--panel);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(10px);
+    }
+
+    .map-progress {
+      bottom: 76px;
+    }
+
+    .bar {
+      background: rgba(245, 197, 24, .1);
+    }
+
+    .bar i {
+      background: linear-gradient(to right, var(--color-primary), var(--color-accent));
+      box-shadow: 0 0 12px rgba(245, 197, 24, .38);
+    }
+
+    .dev-btn,
+    .heart {
+      color: var(--color-accent);
+      border: 1px solid rgba(245, 197, 24, .18);
+      background: rgba(13, 26, 48, .9);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dev-panel button,
+    .message-input input,
+    .checkin-modal textarea {
+      color: var(--color-ink);
+      border-color: rgba(245, 197, 24, .13);
+      background: rgba(7, 16, 31, .55);
+    }
+
+    .sheet {
+      border: 1px solid rgba(245, 197, 24, .18);
+      background: linear-gradient(160deg, #0d1a30 0%, #07101f 100%);
+      box-shadow: 0 -24px 80px rgba(0,0,0,.55);
+    }
+
+    .sheet-cta {
+      background: linear-gradient(0deg, #07101f 72%, rgba(7,16,31,0));
+    }
+
+    .handle {
+      background: rgba(245, 197, 24, .3);
+    }
+
+    .illustration {
+      border: 1px solid rgba(245, 197, 24, .16);
+      background: linear-gradient(160deg, rgba(26,46,80,.9), rgba(7,16,31,.94)) !important;
+      box-shadow: inset 0 0 40px rgba(245, 197, 24, .05);
+    }
+
+    .badge {
+      color: #07101f;
+      background: linear-gradient(135deg, var(--color-accent), var(--gold-dark)) !important;
+    }
+
+    .badge.checked,
+    .year,
+    .avatar,
+    .cat-badge {
+      color: #07101f;
+      background: linear-gradient(135deg, var(--color-accent), var(--gold-dark));
+    }
+
+    .msg-meta,
+    .activity-card .meta,
+    .meta,
+    .distance,
+    .empty-state,
+    .role,
+    .college {
+      color: var(--color-muted);
+    }
+
+    .history-card {
+      border-left-color: var(--color-accent);
+    }
+
+    .content-page {
+      background:
+        radial-gradient(circle at 50% -10%, rgba(0, 48, 135, .22), transparent 34%),
+        #07101f;
+    }
+
+    .anniv-banner,
+    .profile-hero {
+      border: 1px solid rgba(245, 197, 24, .2);
+      background:
+        radial-gradient(circle at 50% 28%, rgba(245, 197, 24, .16), transparent 36%),
+        linear-gradient(160deg, #003087, #07101f);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .timeline-card .year-big,
+    .price,
+    .page-title,
+    .college {
+      color: var(--color-accent);
+    }
+
+    .timeline-card hr {
+      border-top-color: rgba(245, 197, 24, .45);
+    }
+
+    .trivia-card {
+      border-left-color: var(--color-accent) !important;
+    }
+
+    .merch-banner {
+      color: var(--color-ink);
+      border: 1px solid rgba(245, 197, 24, .14);
+      background:
+        radial-gradient(circle at 80% 20%, rgba(245,197,24,.12), transparent 28%),
+        linear-gradient(160deg, rgba(13,26,48,.95), rgba(7,16,31,.98));
+      box-shadow: var(--shadow-sm);
+    }
+
+    .product-illus {
+      background: linear-gradient(160deg, rgba(245,197,24,.12), rgba(0,48,135,.18));
+    }
+
+    .profile-avatar {
+      background: rgba(255,255,255,.92);
+      box-shadow: 0 0 0 1px rgba(245,197,24,.18), 0 14px 30px rgba(0,0,0,.28);
+    }
+
+    .mini-map {
+      border: 1px solid rgba(245, 197, 24, .12);
+      background: #07101f;
+    }
+
+    .paper-thumb,
+    .newspaper {
+      color: #1a1a1a;
+      background:
+        repeating-linear-gradient(0deg, rgba(0,0,0,.018) 0 1px, transparent 1px 4px),
+        #faf3e0;
+    }
+
+    .product-sheet-backdrop,
+    .modal-overlay,
+    .sheet-backdrop.open,
+    .success-overlay,
+    .newspaper-overlay {
+      background: rgba(4, 10, 22, .82);
+      backdrop-filter: blur(8px);
+    }
+
+    .success-check {
+      color: #07101f;
+      background: linear-gradient(135deg, var(--color-accent), var(--gold-dark));
+      box-shadow: 0 0 44px rgba(245, 197, 24, .45);
+    }
+
+    .toast-small {
+      color: #07101f;
+      background: linear-gradient(135deg, var(--color-accent), var(--gold-dark));
+    }
+
+    .map-progress {
+      top: 14px;
+      bottom: auto;
+      border: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+    }
+
+    .zoom-controls {
+      top: 212px;
+      right: 14px;
+      bottom: auto;
+    }
+
+    body[data-theme="light"] {
+      --color-primary: #004a98;
+      --color-accent: #c59a2d;
+      --color-surface: #f5f8fb;
+      --color-paper: #fff8e8;
+      --color-ink: #172033;
+      --color-muted: #63758d;
+      --gold-dark: #b98516;
+      --panel: rgba(255, 255, 255, .9);
+      --panel-soft: rgba(222, 233, 244, .72);
+      --line: rgba(0, 74, 152, .16);
+      --shadow-sm: 0 10px 30px rgba(20, 55, 92, .11);
+      --shadow-lg: 0 24px 70px rgba(20, 55, 92, .18);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(0, 74, 152, .12), transparent 32%),
+        #dbe7f1;
+    }
+
+    body[data-theme="light"] .phone {
+      background:
+        radial-gradient(circle at 50% -8%, rgba(197, 154, 45, .14), transparent 34%),
+        linear-gradient(160deg, #f8fbfd 0%, #eef5fa 56%, #f6f1df 100%);
+      border-color: rgba(0, 74, 152, .12);
+      box-shadow: 0 24px 80px rgba(20, 55, 92, .22);
+    }
+
+    body[data-theme="light"] .screen,
+    body[data-theme="light"] .tab-panel,
+    body[data-theme="light"] .app-main {
+      background:
+        radial-gradient(circle at 50% -10%, rgba(0, 74, 152, .13), transparent 34%),
+        #f5f8fb;
+      color: var(--color-ink);
+    }
+
+    body[data-theme="light"] .content-page {
+      background:
+        radial-gradient(circle at 50% -10%, rgba(0, 74, 152, .13), transparent 34%),
+        linear-gradient(180deg, #f8fbfd 0%, #eef5fa 100%);
+    }
+
+    body[data-theme="light"] .map-topbar,
+    body[data-theme="light"] .bottom-nav {
+      background: rgba(248, 251, 253, .94);
+      border-color: rgba(0, 74, 152, .12);
+      box-shadow: 0 -14px 34px rgba(20, 55, 92, .08);
+    }
+
+    body[data-theme="light"] .map-topbar h2,
+    body[data-theme="light"] .nav-item.active,
+    body[data-theme="light"] .profile-section h3,
+    body[data-theme="light"] .page-title,
+    body[data-theme="light"] .activity-card h3,
+    body[data-theme="light"] .product-info h3 {
+      color: var(--color-primary);
+      text-shadow: none;
+    }
+
+    body[data-theme="light"] .map-wrap,
+    body[data-theme="light"] .mini-map {
+      background: #eef5fa;
+    }
+
+    body[data-theme="light"] .map-progress,
+    body[data-theme="light"] .dev-panel,
+    body[data-theme="light"] .search-bar,
+    body[data-theme="light"] .activity-card,
+    body[data-theme="light"] .timeline-card,
+    body[data-theme="light"] .trivia-card,
+    body[data-theme="light"] .product-card,
+    body[data-theme="light"] .profile-section,
+    body[data-theme="light"] .history-card,
+    body[data-theme="light"] .message-wall,
+    body[data-theme="light"] .product-sheet,
+    body[data-theme="light"] .checkin-modal {
+      color: var(--color-ink);
+      border-color: rgba(0, 74, 152, .12);
+      background: var(--panel);
+      box-shadow: var(--shadow-sm);
+    }
+
+    body[data-theme="light"] .on-card p,
+    body[data-theme="light"] .helper-text,
+    body[data-theme="light"] .title-row p,
+    body[data-theme="light"] .desc,
+    body[data-theme="light"] .timeline-card p,
+    body[data-theme="light"] .activity-card .summary,
+    body[data-theme="light"] .msg-text,
+    body[data-theme="light"] .notice {
+      color: #63758d;
+    }
+
+    body[data-theme="light"] .anniv-banner,
+    body[data-theme="light"] .profile-hero {
+      border-color: rgba(0, 74, 152, .14);
+      background:
+        radial-gradient(circle at 50% 20%, rgba(197, 154, 45, .18), transparent 34%),
+        linear-gradient(160deg, #004a98, #2d6fb0 58%, #eef5fa);
+      box-shadow: var(--shadow-lg);
+    }
+
+    body[data-theme="light"] .outline-btn,
+    body[data-theme="light"] .filter,
+    body[data-theme="light"] .option,
+    body[data-theme="light"] .pill-tabs button {
+      color: var(--color-primary);
+      border-color: rgba(0, 74, 152, .18);
+      background: rgba(255, 255, 255, .7);
+    }
+
+    body[data-theme="light"] .theme-choice {
+      border-color: rgba(0, 74, 152, .14);
+      background: rgba(255, 255, 255, .72);
+    }
+
+    body[data-theme="light"] .map-progress span,
+    body[data-theme="light"] .map-legend {
+      color: #f6f1df;
+      border-color: rgba(197, 154, 45, .2);
+      background: rgba(8, 21, 43, .72);
+    }
+
+    body[data-theme="light"] .bar {
+      background: rgba(255, 255, 255, .2);
+    }
+
+    body[data-theme="light"] .sheet {
+      color: var(--color-ink);
+      border-color: rgba(0, 74, 152, .16);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(197, 154, 45, .13), transparent 32%),
+        linear-gradient(180deg, #ffffff 0%, #f3f8fc 100%);
+      box-shadow: 0 -22px 60px rgba(20, 55, 92, .2);
+    }
+
+    body[data-theme="light"] .sheet-cta {
+      background: linear-gradient(0deg, #f3f8fc 72%, rgba(243,248,252,0));
+    }
+
+    body[data-theme="light"] .illustration {
+      border-color: rgba(0, 74, 152, .14);
+      background: linear-gradient(160deg, #eaf4fb, #fff8e8) !important;
+      box-shadow: inset 0 0 40px rgba(0, 74, 152, .06);
+    }
+
+    body[data-theme="light"] .loc-label-bg {
+      fill: rgba(255, 255, 255, .92);
+    }
+
+    body[data-theme="light"] .watermark {
+      fill: rgba(0, 74, 152, .06);
+    }
+
+    .theme-switcher {
+      display: grid;
+      gap: 10px;
+    }
+
+    .theme-choice-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .theme-choice {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      align-items: center;
+      min-height: 58px;
+      padding: 10px;
+      color: var(--color-ink);
+      border: 1px solid rgba(245, 197, 24, .16);
+      border-radius: 14px;
+      background: rgba(26, 46, 80, .42);
+      text-align: left;
+    }
+
+    .theme-choice.active {
+      border-color: rgba(245, 197, 24, .7);
+      box-shadow: 0 0 18px rgba(245, 197, 24, .18);
+    }
+
+    .theme-swatch {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      overflow: hidden;
+      border-radius: 50%;
+      grid-template-columns: 1fr 1fr;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.28);
+    }
+
+    .theme-swatch i:nth-child(1) { background: var(--s1); }
+    .theme-swatch i:nth-child(2) { background: var(--s2); }
+    .theme-swatch i:nth-child(3) { background: var(--s3); }
+    .theme-swatch i:nth-child(4) { background: var(--s4); }
+
+    .theme-choice b,
+    .theme-choice span {
+      display: block;
+    }
+
+    .theme-choice b {
+      font-size: 13px;
+      line-height: 1.1;
+    }
+
+    .theme-choice span {
+      margin-top: 3px;
+      color: var(--color-muted);
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <main class="phone" id="phone">
+    <section id="onboarding" class="screen onboarding">
+      <div class="top-dots" id="onDots"><span class="active"></span><span></span><span></span></div>
+      <div id="loginStep" class="on-card">
+        <div class="wechat-logo" aria-hidden="true">
+          <svg width="56" height="56" viewBox="0 0 64 64">
+            <path fill="#fff" d="M27 16c-11 0-20 7-20 16 0 5 3 9 7 12l-2 6 7-3c3 1 5 1 8 1 11 0 20-7 20-16s-9-16-20-16Zm-7 13a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm15 0a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/>
+            <path fill="#fff" opacity=".72" d="M43 33c8 0 14 5 14 12 0 4-2 7-5 9l1 5-5-2c-2 1-4 1-5 1-8 0-14-5-14-12s6-13 14-13Z"/>
+          </svg>
+        </div>
+        <h1>用微信登录</h1>
+        <p>登录后可同步打卡记录与报纸存档</p>
+        <button class="green-btn" id="loginBtn">微信一键登录</button>
+        <p class="helper-text">原型模式：直接点击模拟登录</p>
+      </div>
+
+      <div id="characterStep" class="on-card character-step hidden">
+        <h1>定制你的小人</h1>
+        <p>它将代替你在校园地图上漫游</p>
+        <div class="character-preview" id="characterPreview"></div>
+        <div class="option-group">
+          <p class="option-title">发型</p>
+          <div class="option-row" id="hairOptions"></div>
+        </div>
+        <div class="option-group">
+          <p class="option-title">服装</p>
+          <div class="option-row" id="outfitOptions"></div>
+        </div>
+        <button class="primary-btn" id="startBtn" disabled style="width:100%;margin-top:18px;">出发！</button>
+      </div>
+    </section>
+
+    <section id="introStep" class="screen intro-screen hidden">
+      <div>
+        <div id="introCharacter" class="big-character"></div>
+        <div class="intro-lines">
+          <p>欢迎来到紫金港</p>
+          <p>探索7处地点</p>
+          <p>解锁你的浙大一日报</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="mainApp" class="screen app-main hidden">
+      <section id="tab-map" class="tab-panel map-tab">
+        <header class="map-topbar">
+          <h2>浙大打卡</h2>
+          <button class="paper-pill" id="openNewspaper">📰 今日报纸</button>
+        </header>
+        <div class="map-wrap" id="mapStage">
+          <div class="map-layer" id="mapLayer">
+            <svg class="campus-map" id="campusMap" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet"></svg>
+            <div id="mapCharacter" class="map-character"></div>
+          </div>
+          <div class="zoom-controls">
+            <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
+            <button id="zoomOut" type="button" aria-label="Zoom out">−</button>
+            <button id="resetMap" type="button" aria-label="Reset map">⌂</button>
+          </div>
+          <div class="map-legend" id="mapLegend"></div>
+          <div class="checkin-burst hidden" id="checkinBurst"></div>
+          <button class="dev-btn" id="devBtn">🧪</button>
+          <div class="dev-panel hidden" id="devPanel"></div>
+          <div class="map-progress">
+            <span id="progressText">已探索 0 / 7 处</span>
+            <div class="bar"><i id="progressFill"></i></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-activity" class="tab-panel hidden">
+        <div class="content-page">
+          <div class="search-bar">🔎 搜索校园活动</div>
+          <div class="filter-row" id="activityFilters"></div>
+          <div class="activity-list" id="activityList"></div>
+        </div>
+      </section>
+
+      <section id="tab-discover" class="tab-panel hidden">
+        <div class="content-page">
+          <div class="anniv-banner">
+            <div>
+              <svg class="medallion" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="54" fill="none" stroke="#C9A84C" stroke-width="8"/>
+                <circle cx="60" cy="60" r="42" fill="#003F88"/>
+                <text x="60" y="37" text-anchor="middle" fill="#fff" font-size="13" font-family="Noto Serif SC">浙江大学</text>
+                <text x="60" y="73" text-anchor="middle" fill="#C9A84C" font-size="40" font-weight="900" font-family="Noto Serif SC">130</text>
+                <text x="60" y="91" text-anchor="middle" fill="#fff" font-size="10">1897 — 2027</text>
+                <path d="M20 72c12 4 18 12 21 22M100 72c-12 4-18 12-21 22" fill="none" stroke="#C9A84C" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+              <p>建校130周年纪念</p>
+            </div>
+          </div>
+          <div class="timeline" id="timeline"></div>
+          <h2 class="page-title">💡 浙大冷知识</h2>
+          <div class="trivia-grid" id="triviaGrid"></div>
+        </div>
+      </section>
+
+      <section id="tab-merch" class="tab-panel hidden">
+        <div class="content-page">
+          <div class="merch-banner">
+            <div>
+              <h2>浙大文创</h2>
+              <p style="margin:0;color:var(--color-muted);font-size:13px;">带走一件，带走一段记忆</p>
+            </div>
+            <svg viewBox="0 0 140 100">
+              <rect x="18" y="24" width="34" height="42" rx="8" fill="#fff" stroke="#1A1A1A"/>
+              <path d="M52 34h12c8 0 8 16 0 16H52" fill="none" stroke="#1A1A1A"/>
+              <rect x="76" y="18" width="34" height="54" rx="4" fill="#003F88"/>
+              <path d="M84 18c0-14 18-14 18 0" fill="none" stroke="#1A1A1A"/>
+              <rect x="26" y="72" width="52" height="14" rx="2" fill="#C9A84C"/>
+              <circle cx="112" cy="72" r="14" fill="#C0392B"/>
+            </svg>
+          </div>
+          <div class="filter-row" id="productFilters"></div>
+          <div class="product-grid" id="productGrid"></div>
+          <p class="notice">🎁 打卡积分兑换周边功能即将上线 · 敬请期待</p>
+        </div>
+      </section>
+
+      <section id="tab-profile" class="tab-panel hidden">
+        <div class="profile-hero">
+          <div class="profile-row">
+            <div class="profile-avatar" id="profileAvatar"></div>
+            <div>
+              <h2 id="profileName">浙大探索者</h2>
+              <div class="role">浙大探索者</div>
+            </div>
+          </div>
+          <button class="outline-btn" id="editCharacter" style="margin-top:16px;color:white;border-color:rgba(255,255,255,.5);background:transparent;">重新定制小人</button>
+        </div>
+        <section class="profile-section">
+          <h3>界面主题</h3>
+          <div class="theme-switcher">
+            <div class="theme-choice-row" id="themeChoices">
+              <button class="theme-choice" data-theme-choice="dark" type="button">
+                <span class="theme-swatch" style="--s1:#07101f;--s2:#003087;--s3:#f5c518;--s4:#7a9abf;"><i></i><i></i><i></i><i></i></span>
+                <span><b>夜游紫金港</b><span>深蓝金色</span></span>
+              </button>
+              <button class="theme-choice" data-theme-choice="light" type="button">
+                <span class="theme-swatch" style="--s1:#f8fbfd;--s2:#004a98;--s3:#c59a2d;--s4:#8fb7a4;"><i></i><i></i><i></i><i></i></span>
+                <span><b>晴日启真湖</b><span>象牙白蓝</span></span>
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="profile-section">
+          <h3>我的探索足迹</h3>
+          <div class="mini-map"><svg id="miniMap" viewBox="0 0 375 210" width="100%" height="100%"></svg></div>
+          <p id="profileSummary" style="margin:10px 0 0;color:var(--color-muted);font-size:13px;">已探索 0 / 7 处地点</p>
+        </section>
+        <section class="profile-section">
+          <h3>打卡记录</h3>
+          <div class="record-list" id="recordList"></div>
+        </section>
+        <section class="profile-section">
+          <h3>我的浙大一日报</h3>
+          <div id="archiveSection"></div>
+        </section>
+        <section class="profile-section">
+          <h3>我的收藏</h3>
+          <div class="pill-tabs"><button class="active">活动</button><button>冷知识</button></div>
+          <div id="collectionList" class="empty-state">还没有收藏，去活动页点亮爱心吧</div>
+        </section>
+      </section>
+
+      <nav class="bottom-nav" id="bottomNav"></nav>
+    </section>
+
+    <div id="sheetBackdrop" class="sheet-backdrop"></div>
+    <article id="locationSheet" class="sheet">
+      <div class="handle"></div>
+      <div class="sheet-scroll" id="sheetContent"></div>
+      <div class="sheet-cta" id="sheetCta"></div>
+    </article>
+
+    <section id="checkinModal" class="modal-overlay hidden">
+      <div class="checkin-modal">
+        <h2 class="serif">留下一句话</h2>
+        <p style="color:var(--color-muted);font-size:13px;">可跳过，也可以写给未来路过这里的同学。</p>
+        <textarea id="checkinMessage" maxlength="30" placeholder="最多30字"></textarea>
+        <div class="modal-actions">
+          <button class="outline-btn" id="skipCheckin">跳过</button>
+          <button class="primary-btn" id="confirmCheckin">打卡并发布</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="successOverlay" class="success-overlay hidden">
+      <div class="success-box">
+        <div class="success-check">✓</div>
+        <h2 id="successName"></h2>
+        <p id="successCount"></p>
+        <p id="successFinal" class="hidden">🎉 集齐7处！你的浙大一日报已完成</p>
+      </div>
+    </section>
+
+    <section id="newspaperOverlay" class="newspaper-overlay hidden">
+      <button class="newspaper-close" id="closeNewspaper">×</button>
+      <article id="newspaperCard" class="newspaper"></article>
+      <div class="newspaper-actions">
+        <button class="primary-btn" id="saveNewspaper">保存报纸</button>
+        <button class="outline-btn" id="shareNewspaper">分享</button>
+      </div>
+    </section>
+
+    <section id="productSheet" class="product-sheet-backdrop hidden">
+      <div class="product-sheet" id="productSheetContent"></div>
+    </section>
+
+    <div id="toast" class="toast-small hidden"></div>
+  </main>
+
+  <script>
+    const STATE = {
+      loggedIn: false,
+      user: { nickname: "", avatarInitial: "", character: { hair: "", outfit: "" } },
+      checkins: {},
+      activeTab: "map",
+      activeSheet: null,
+      activeView: null,
+      theme: localStorage.getItem("zju-theme") || "dark",
+      mapScale: 1,
+      mapOffsetX: 0,
+      mapOffsetY: 0,
+      mapPanning: false,
+      mapPanStart: null,
+      savedActivities: new Set(),
+      selectedProductCategory: "全部",
+      selectedActivityFilter: "全部"
+    };
+
+    const LOCATIONS = [
+      { id:"qizhen", letter:"A", name:"启真湖", en:"Qizhen Lake", category:"景观", color:"#E8F4F0", x:156, y:260, distance:"120米", desc:"湖面在晨光里泛着浅蓝，有人在岸边背书，有人只是站着。这片水是紫金港最安静的地方，也是最容易让人忘记时间的地方。", trivia:"启真湖得名于“启真道”，竺可桢校长当年亲自参与了校园规划，湖边的步道走向是他确定的。", messages:[["晓","学姐晓雯","06:12","清晨6点的湖面是另一个世界"],["王","土木小王","14:33","在这里复习高数，结果看鱼看了两小时"],["明","2024届阿明","09:05","毕业前最后一次来，没想到眼眶红了"]] },
+      { id:"library", letter:"B", name:"紫金港图书馆", en:"Zijingang Library", category:"学术", color:"#E8EEF8", x:102, y:158, distance:"260米", history:{year:"1936", text:"西迁前，浙大图书馆曾将珍贵典籍装箱随校迁移，辗转保存至今。"}, desc:"走进去的瞬间，连呼吸都会不自觉地变轻。这里藏着几代浙大人的批注与书签，每一层都有人正在专注地成为更好的自己。", trivia:"馆内藏有一本1897年求是书院的原版讲义，至今保存在特藏室，普通读者需提前预约方可查阅。", messages:[["林","夜读林同学","21:48","三楼靠窗位置真的会让人静下来"],["琪","医学院琪琪","08:10","抢座失败，但咖啡成功"],["周","工科周周","23:01","DDL前的图书馆像一艘发光的船"]] },
+      { id:"crescent", letter:"C", name:"月牙楼", en:"Crescent Building", category:"学术", color:"#E8EEF8", x:282, y:178, distance:"340米", desc:"弧线在建筑里是一种奢侈。月牙楼用一道弯曲告诉你，校园里也可以有柔软的东西。走廊的尽头总是对着天空的某个方向。", trivia:"月牙楼的弧形设计在当年评审时曾有争议，最终以“与启真湖水岸呼应”为由通过，成为紫金港最辨识度高的建筑之一。", messages:[["月","月牙楼常驻","12:20","每次上课都像沿着湖走进一条弧线"],["陈","建筑陈","17:46","从二楼看出去的天很漂亮"],["许","摄影许","18:03","黄昏时最上镜"]] },
+      { id:"sports", letter:"D", name:"体艺中心", en:"Sports & Arts Center", category:"体育", color:"#F0F0F8", x:190, y:472, distance:"520米", desc:"即便你不是运动员，路过这里时也会想加快脚步。某种活力从建筑里漫出来，像是那些正在挥汗的人把一部分能量留在了空气里。", trivia:"浙大曾在这里举办过全国大学生运动会的部分赛事，看台上留有几块当年运动员签名的纪念砖。", messages:[["跑","晨跑阿飞","07:40","绕场三圈，今天也算赢了自己"],["羽","羽毛球菜鸟","20:10","被学长打到怀疑人生"],["露","露露","18:29","晚风和跑道很配"]] },
+      { id:"canteen", letter:"E", name:"西区食堂", en:"West Canteen", category:"生活", color:"#FEF3E8", x:72, y:320, distance:"180米", desc:"饭点前十分钟的队伍，是紫金港最真实的众生相。拿到托盘的瞬间，所有人都暂时平等地面对同一件事：好好吃饭。", trivia:"西区食堂日均接待就餐人次超过一万，高峰期每分钟结算超过200笔，是紫金港人流最密集的室内空间。", messages:[["饭","干饭人小赵","11:27","今天的糖醋里脊值得排队"],["研","研一小宋","12:12","导师说先吃饭再改论文"],["豆","豆浆爱好者","08:02","早八前的豆浆救命"]] },
+      { id:"admin", letter:"F", name:"行政楼", en:"Administration Building", category:"行政", color:"#E8EEF8", x:188, y:78, distance:"90米", history:{year:"1897", text:"求是书院建立时，行政事务由一间不足20平米的办公室处理。"}, desc:"这里是很多故事的起点——入学注册、第一次盖章、找老师签字。它不是最漂亮的建筑，但每个浙大人都来过。", trivia:"行政楼前的广场地砖是浙大蓝与白的间隔排列，据说是为了在航拍时呈现出特定的视觉图案，但从未有人公开证实。", messages:[["章","盖章达人","10:05","终于集齐所有材料"],["周","周同学","15:22","第一次来这里是报道那天"],["欣","欣欣","09:40","门口的风总是很大"]] },
+      { id:"dorm", letter:"G", name:"冬青组团", en:"Dongqing Residence", category:"生活", color:"#FEF3E8", x:302, y:320, distance:"410米", desc:"宿舍楼之间有一棵没人说得清年岁的树。考试周的深夜，楼里的灯一直亮着，那些灯光就是这所学校最朴素的注脚。", trivia:"冬青组团得名于组团内种植的大量冬青树，这种树四季常绿，校方当年选它是因为“象征学业的持续与坚持”。", messages:[["灯","熬夜台灯","01:15","楼下便利店是考试周补给站"],["青","冬青居民","22:30","洗衣房排队也是社交"],["宁","宁宁","07:00","清晨的宿舍区有早餐香"]] }
+    ];
+
+    const HAIRS = ["直发", "卷发", "短发", "丸子头"];
+    const OUTFITS = ["校服", "运动服", "正装", "汉服"];
+    const CATEGORY_COLORS = { academic:"#4a9eff", landmark:"#f5c518", nature:"#4caf7d", cultural:"#c084fc", sports:"#fb923c" };
+    const CATEGORY_LABELS = { academic:"学术建筑", landmark:"地标建筑", nature:"自然景观", cultural:"文化建筑", sports:"体育建筑" };
+    const CATEGORY_ORDER = ["academic", "landmark", "nature", "cultural", "sports"];
+    const LOCATION_COMMENTS = {
+      "main-gate": [["林", "新生林同学", "08:20", "第一次从这里进校的时候，真的有一种正式成为浙大人的感觉。"], ["周", "校友周周", "17:45", "每次返校都会在门口停一下，像给自己重新盖章。"]],
+      "qizhen-lake": [["晴", "晨跑阿晴", "06:42", "湖边清晨的风很轻，适合把一天慢慢打开。"], ["沈", "建筑系沈同学", "18:30", "黄昏的时候水面会把整片天空收进去。"]],
+      "library": [["许", "夜读许同学", "22:18", "三楼靠窗位像小型精神避难所。"], ["叶", "考研叶子", "07:05", "抢到座位的一刻，今天已经赢了一半。"]],
+      "mengminwei": [["孟", "管院小孟", "14:10", "楼里的讨论区很适合临时开一个脑暴会。"], ["赵", "案例课赵同学", "20:35", "晚上灯亮起来以后很有商学院电影感。"]],
+      "sports-center": [["跃", "羽毛球跃跃", "19:50", "打完球出来，晚风和灯光都很治愈。"], ["陆", "晨跑陆同学", "07:16", "这里是我每周最稳定的能量来源。"]],
+      "yuanzheng-hall": [["闻", "讲座常客", "15:00", "听过很多场讲座，总觉得这里很适合发生重要的事。"], ["夏", "毕业生夏夏", "10:12", "毕业典礼那天的掌声，到现在还记得。"]],
+      "life-sciences": [["白", "实验室小白", "23:40", "深夜的实验楼安静但不孤独，总有人还在推进一点点。"], ["陈", "生科陈同学", "16:28", "玻璃立面反光的时候，很像一座透明的研究森林。"]]
+    };
+    const MAP_LOCATIONS = [
+      { id:"main-gate", name:"Main Gate", nameZh:"紫金港正门", category:"landmark", x:400, y:545, description:"The ceremonial southern entrance to Zijingang Campus, framed by stone pillars and the university seal.", details:"Standing at the threshold of Zhejiang University's Zijingang Campus, the Main Gate is a grand first impression of the campus and its truth-seeking spirit.", established:"2002", fact:"The gate columns are carved from Zhejiang granite and weigh over 40 tons each.", hours:"Open 24 hours" },
+      { id:"qizhen-lake", name:"Qizhen Lake", nameZh:"启真湖", category:"nature", x:310, y:290, description:"A serene artificial lake at the heart of Zijingang Campus, named to inspire truth-seeking.", details:"Qizhen Lake is the shimmering heart of Zijingang Campus. Ringed by willows, lotus flowers, and stone paths, it is a place for study, reflection, and campus memory.", established:"2002", fact:"The lake supports aquatic plants and is home to mandarin ducks year-round.", hours:"Always accessible" },
+      { id:"library", name:"Zijingang Library", nameZh:"紫金港图书馆", category:"academic", x:200, y:175, description:"The intellectual crown of Zijingang Campus, housing millions of volumes across luminous reading halls.", details:"The Zijingang Library is a cathedral of knowledge, its glass facade catching the morning light. Reading rooms, digital resources, and quiet study spaces make it one of the most important daily destinations on campus.", established:"2004", fact:"During exam season, students queue before sunrise to claim reading seats.", hours:"Mon-Sun: 7:00 AM - 10:00 PM" },
+      { id:"mengminwei", name:"Mengminwei Building", nameZh:"蒙民伟楼", category:"academic", x:530, y:180, description:"Home to the School of Management, this striking building supports case study, innovation, and collaboration.", details:"The Mengminwei Building houses academic programs, innovation labs, and learning spaces that blend modern open planning with campus courtyard traditions.", established:"2005", fact:"The building's rooftop garden is irrigated by collected rainwater.", hours:"Mon-Fri: 7:00 AM - 10:00 PM" },
+      { id:"sports-center", name:"Sports Center", nameZh:"体育馆", category:"sports", x:560, y:400, description:"A large athletic complex hosting competitive sports, fitness training, and student events.", details:"The Sports Center includes courts, track facilities, training rooms, and event spaces. It turns evening practice into one of the most social rituals on campus.", established:"2006", fact:"The swimming pool has hosted national-level university competitions.", hours:"Daily: 6:00 AM - 10:00 PM" },
+      { id:"yuanzheng-hall", name:"Yuanzheng Hall", nameZh:"远征堂", category:"cultural", x:390, y:155, description:"The grand ceremonial hall for graduations, concerts, and major university convocations.", details:"Yuanzheng Hall is Zhejiang University's premier ceremony and performance venue, with a sweeping auditorium for lectures, concerts, and graduation events.", established:"2003", fact:"Major academic lectures here often draw large online and in-person audiences.", hours:"Event-based; check university calendar" },
+      { id:"life-sciences", name:"Life Sciences Building", nameZh:"生命科学大楼", category:"academic", x:190, y:360, description:"A research complex where biologists and geneticists pursue ambitious scientific discoveries.", details:"The Life Sciences Building is a flagship research complex for biological and medical sciences, with laboratories, specimen spaces, and transparent research zones.", established:"2008", fact:"Research conducted here has contributed to national medical and biological science initiatives.", hours:"Research staff: 24/7. Visitors by appointment." }
+    ];
+    const MAP_FOOTPRINTS = {
+      "main-gate": [350, 525, 100, 30],
+      library: [155, 140, 90, 65],
+      mengminwei: [488, 150, 85, 58],
+      "sports-center": [510, 370, 100, 65],
+      "yuanzheng-hall": [350, 128, 80, 55],
+      "life-sciences": [148, 330, 85, 58]
+    };
+    const MAP_BACKGROUND_BUILDINGS = [
+      [60, 60, 80, 50], [60, 120, 80, 50], [60, 330, 80, 50], [60, 390, 80, 50],
+      [440, 60, 80, 50], [520, 60, 80, 50], [640, 60, 80, 50], [700, 60, 80, 50],
+      [440, 350, 80, 50], [520, 350, 80, 50], [640, 330, 80, 50], [700, 330, 80, 50],
+      [440, 470, 80, 50], [520, 470, 80, 50], [240, 470, 80, 50], [320, 470, 80, 50],
+      [240, 60, 80, 50], [320, 60, 80, 50]
+    ];
+    const tabs = [
+      ["map", "地图", "M9 18V8l6-3 6 3v10l-6-3-6 3Z"],
+      ["activity", "活动", "M5 5h14v14H5z M8 9h8 M8 13h5"],
+      ["discover", "发现", "M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9Z"],
+      ["merch", "周边", "M6 9h12l-1 11H7L6 9Z M9 9a3 3 0 0 1 6 0"],
+      ["profile", "我的", "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z M4 21a8 8 0 0 1 16 0"]
+    ];
+    const activities = [
+      ["计算机学院","#1565C0","大模型应用开发工作坊","6月15日 14:00","曹光彪楼报告厅","从零搭建你的第一个AI助手应用，适合所有专业同学参与","讲座"],
+      ["艺术与考古学院","#E65100","当代水墨与数字媒介展","6月16日-30日","艺术与考古博物馆","十二位青年艺术家探索传统与算法之间的边界","展览"],
+      ["竺可桢学院","#F9A825","竺院开放日·与学长学姐面对面","6月18日 19:00","紫金港学生活动中心","听竺院同学分享科研经历与选课建议","社团"],
+      ["体育科学与技术学院","#2E7D32","紫金港半程马拉松","6月22日 07:00","体艺中心出发","绕启真湖跑道全程开放报名，完赛有纪念奖牌","体育"],
+      ["经济学院","#283593","行为经济学公开课：为什么我们总做非理性决定","6月19日 15:30","经济学院108","诺贝尔奖得主理论通识讲解，无需经济学背景","讲座"],
+      ["工学部","#455A64","无人机编队表演技术分享","6月20日 16:00","工学部广场","浙大无人机团队揭秘130周年晚会编队技术","讲座"],
+      ["医学院","#B71C1C","急救技能公益培训·第一目击者计划","6月21日 10:00","医学院模拟中心","学习心肺复苏与AED使用，2小时结业证书","社团"],
+      ["人文学院","#4E342E","邵飘萍与中国近代新闻精神读书会","6月23日 19:30","人文学院咖啡厅","重读《实际应用新闻学》，聊聊新闻与时代","讲座"]
+    ];
+    const timelineEvents = [
+      ["1897","求是书院创立","林启在杭州创办求是书院，开浙江近代高等教育先河，首批学生28人。"],
+      ["1901","更名求是大学堂","清末学制改革，书院改制为大学堂，引入西方自然科学课程体系。"],
+      ["1927","国立第三中山大学","国共合作时期更名，后几经更迭，1928年正式定名国立浙江大学。"],
+      ["1936","竺可桢出任校长","物候学家竺可桢就任，提出“求是”校训，开启浙大历史上最重要的时代。"],
+      ["1937","西迁办学","抗战爆发，浙大辗转迁至贵州遵义，在艰难中坚持办学。"],
+      ["1946","回迁杭州","抗战胜利后返回杭州，学校规模与学术声誉均达到历史高峰。"],
+      ["1952","院系调整","全国高校院系大调整，浙大由综合性大学调整为多科性工业大学。"],
+      ["1978","恢复研究生招生","改革开放后率先恢复研究生招生，重建学术梯队与科研体系。"],
+      ["1998","四校合并","四校合并，成为综合性研究型大学。"],
+      ["2002","紫金港校区启用","本科生全面迁入紫金港，启真湖成为新的校园地标。"],
+      ["2015","软科世界200强","首次进入世界大学学术排名前200。"],
+      ["2027","建校130周年","从28名学生到数万师生，求是精神贯穿始终。"]
+    ];
+    const trivia = [
+      "竺可桢在任13年，每天记录天气，日记从未间断，共留下约800万字。",
+      "浙大校歌《大不自多》由郁达夫作词，写于1938年西迁途中。",
+      "启真湖的水来自运河水系，枯水期和丰水期水位差可达40厘米。",
+      "月牙楼弧度是按照启真湖北岸曲线设计的，两者在卫星图上构成呼应。",
+      "西迁途中，浙大师生翻越都匀山路时，有学生用担子挑着显微镜走了三天山路。",
+      "浙大有一只流浪猫群落，学生自发建立了“紫金港猫咪档案”。",
+      "图书馆特藏室收藏有一册明万历年间刻本，是镇馆之宝之一。",
+      "邵飘萍，浙大前身求是书院校友，其创办《京报》被誉为中国独立新闻精神的象征。",
+      "浙大紫金港校区面积约3.84平方公里，走遍一圈约需90分钟。",
+      "行政楼前的浙大校训石“求是”两字，字体取自竺可桢手书。",
+      "浙大曾连续多年蝉联全国高校专利申请量第一。",
+      "紫金港校区的道路系统以“格网+环路”为骨架。",
+      "体艺中心泳池长50米，达到国际比赛标准。",
+      "冬青组团的冬青树每年修剪一次。",
+      "2022年冬奥会上，有3名浙大学生运动员参加了比赛。"
+    ];
+    const products = [
+      ["限定款","浙大130周年纪念马克杯","¥128","釉面印有130周年徽章设计，内壁ZJU蓝，附礼盒"],
+      ["文具","求是书院复刻笔记本","¥68","仿1897年账册装帧，内页印有手写体校训"],
+      ["服饰","紫金港限定棒球帽","¥158","刺绣ZJU字母，可调节帽围"],
+      ["生活","启真湖香薰蜡烛","¥98","三款香型：清晨湖风、图书馆旧书、食堂桂花"],
+      ["文具","竺可桢日记复刻便签本","¥45","每页印有竺先生当日天气记录片段"],
+      ["限定款","130周年纪念徽章套装","¥88","5枚一套，对应浙大五个历史时期校名"],
+      ["服饰","求是精神帆布袋","¥78","正面印有浙大手绘地图，棉麻材质"],
+      ["生活","月牙楼建筑明信片套装","¥38","8张，手绘风紫金港建筑系列"],
+      ["文具","浙大校训印章+印泥","¥56","“求是”篆刻印章，附ZJU蓝印泥一盒"],
+      ["服饰","西迁精神卫衣","¥238","背面印西迁路线图，限量500件"],
+      ["生活","紫金港四季明信片","¥48","12张，紫金港春夏秋冬实景手绘"],
+      ["限定款","邵飘萍纪念版钢笔","¥188","笔杆印有《京报》创刊号头版局部"]
+    ];
+
+    const $ = s => document.querySelector(s);
+    const $$ = s => Array.from(document.querySelectorAll(s));
+
+    function characterSvg(size = 120) {
+      const hair = STATE.user.character.hair || "直发";
+      const outfit = STATE.user.character.outfit || "校服";
+      const outfitColor = { "校服":"#1c3f6e", "运动服":"#003F88", "正装":"#3d3d3d", "汉服":"#b75a52" }[outfit];
+      const hairShape = {
+        "直发": '<path d="M37 40c4-21 42-21 46 0v9c-8-7-16-9-23-9s-15 2-23 9Z" fill="#2b211b"/>',
+        "卷发": '<path d="M37 43c-3-18 13-28 23-22 8-7 28 1 27 22-6-8-14-9-25-6-9 2-18 0-25 6Z" fill="#2b211b"/>',
+        "短发": '<path d="M41 34c8-14 31-15 39 0v15c-10-8-26-8-39 0Z" fill="#2b211b"/>',
+        "丸子头": '<circle cx="60" cy="18" r="11" fill="#2b211b"/><path d="M38 40c5-18 39-18 44 0v10c-8-7-16-9-22-9s-14 2-22 9Z" fill="#2b211b"/>'
+      }[hair];
+      return `<svg width="${size}" height="${size*1.25}" viewBox="0 0 120 150" aria-hidden="true">
+        <rect x="76" y="72" width="18" height="34" rx="5" fill="#133b6d" stroke="#3A3A3A" stroke-width="1.5"/>
+        <circle cx="60" cy="48" r="24" fill="#ffd9bd" stroke="#3A3A3A" stroke-width="1.5"/>
+        ${hairShape}
+        <circle cx="52" cy="50" r="2" fill="#1A1A1A"/><circle cx="68" cy="50" r="2" fill="#1A1A1A"/>
+        <path d="M53 60c5 4 10 4 15 0" fill="none" stroke="#1A1A1A" stroke-width="1.5" stroke-linecap="round"/>
+        <rect x="38" y="74" width="44" height="48" rx="13" fill="${outfitColor}" stroke="#3A3A3A" stroke-width="1.5"/>
+        ${outfit === "校服" ? '<path d="M48 76l12 14 12-14" fill="#fff"/>' : ""}
+        ${outfit === "运动服" ? '<path d="M44 88h32" stroke="#fff" stroke-width="4"/>' : ""}
+        ${outfit === "正装" ? '<path d="M52 76l8 12 8-12M60 89v25" stroke="#fff" stroke-width="2"/>' : ""}
+        ${outfit === "汉服" ? '<path d="M43 83c12 8 23 8 34 0M50 76l20 30" stroke="#ffd8d4" stroke-width="2"/>' : ""}
+        <path d="M38 84c-12 8-16 19-10 26M82 84c12 8 16 19 10 26" fill="none" stroke="#3A3A3A" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M48 122v16M72 122v16" stroke="#3A3A3A" stroke-width="5" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function setOnStep(n) {
+      $$("#onDots span").forEach((d, i) => d.classList.toggle("active", i === n - 1));
+    }
+
+    function initOnboarding() {
+      $("#hairOptions").innerHTML = HAIRS.map(h => `<button class="option" data-hair="${h}">${miniHead(h)}${h}</button>`).join("");
+      $("#outfitOptions").innerHTML = OUTFITS.map(o => `<button class="option" data-outfit="${o}">${miniTorso(o)}${o}</button>`).join("");
+      renderCharacterPreviews();
+      $("#loginBtn").onclick = () => {
+        STATE.user.nickname = "浙大探索者";
+        STATE.user.avatarInitial = "探";
+        $("#loginStep").classList.add("hidden");
+        $("#characterStep").classList.remove("hidden");
+        setOnStep(2);
+      };
+      $("#hairOptions").onclick = e => {
+        const btn = e.target.closest("[data-hair]");
+        if (!btn) return;
+        STATE.user.character.hair = btn.dataset.hair;
+        renderCharacterPreviews();
+      };
+      $("#outfitOptions").onclick = e => {
+        const btn = e.target.closest("[data-outfit]");
+        if (!btn) return;
+        STATE.user.character.outfit = btn.dataset.outfit;
+        renderCharacterPreviews();
+      };
+      $("#startBtn").onclick = () => {
+        $("#onboarding").classList.add("hidden");
+        $("#introStep").classList.remove("hidden");
+        setOnStep(3);
+        $("#introCharacter").innerHTML = characterSvg(150);
+        setTimeout(() => {
+          STATE.loggedIn = true;
+          $("#introStep").classList.add("hidden");
+          $("#mainApp").classList.remove("hidden");
+          renderAll();
+        }, 2500);
+      };
+    }
+
+    function miniHead(h) {
+      return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="11" fill="#ffd9bd" stroke="#3A3A3A"/><path d="${h==="短发"?"M10 17c5-10 15-10 20 0v6c-6-4-14-4-20 0Z":h==="丸子头"?"M13 16c4-9 14-9 14 0v8H13Z":"M10 17c4-12 16-12 20 0v12H10Z"}" fill="#2b211b"/></svg>`;
+    }
+    function miniTorso(o) {
+      const c = { "校服":"#1c3f6e", "运动服":"#003F88", "正装":"#3d3d3d", "汉服":"#b75a52" }[o];
+      return `<svg viewBox="0 0 40 40"><rect x="10" y="8" width="20" height="26" rx="7" fill="${c}" stroke="#3A3A3A"/><path d="M14 10l6 9 6-9" fill="${o==="校服"?"#fff":"none"}" stroke="${o==="正装"?"#fff":"none"}"/></svg>`;
+    }
+    function renderCharacterPreviews() {
+      $("#characterPreview").innerHTML = characterSvg();
+      $$(".option").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.hair === STATE.user.character.hair || btn.dataset.outfit === STATE.user.character.outfit);
+      });
+      $("#startBtn").disabled = !(STATE.user.character.hair && STATE.user.character.outfit);
+    }
+
+    function renderMapSvg(target, compact = false) {
+      const h = compact ? 210 : 620;
+      target.setAttribute("viewBox", `0 0 375 ${h}`);
+      const s = compact ? 0.32 : 1;
+      const y = value => compact ? Math.max(18, value * s + 14) : value;
+      target.innerHTML = `
+        <defs>
+          <radialGradient id="groundGrad" cx="50%" cy="45%" r="75%">
+            <stop offset="0%" stop-color="#0f1e36"/>
+            <stop offset="100%" stop-color="#07101f"/>
+          </radialGradient>
+          <radialGradient id="lakeGrad" cx="50%" cy="45%" r="58%">
+            <stop offset="0%" stop-color="#0a4080" stop-opacity=".95"/>
+            <stop offset="62%" stop-color="#062855" stop-opacity=".86"/>
+            <stop offset="100%" stop-color="#041830" stop-opacity=".78"/>
+          </radialGradient>
+          <linearGradient id="buildingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1a2e50"/>
+            <stop offset="100%" stop-color="#112040"/>
+          </linearGradient>
+          <linearGradient id="greenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1a3d28"/>
+            <stop offset="100%" stop-color="#0f2418"/>
+          </linearGradient>
+          <filter id="pinGlow" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="12" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <rect width="375" height="${h}" fill="url(#groundGrad)"/>
+        <rect x="18" y="${compact ? 14 : 24}" width="339" height="${compact ? 182 : 548}" rx="18" fill="none" stroke="rgba(245,197,24,.16)" stroke-width="1.4" stroke-dasharray="8 4"/>
+        <text x="187" y="${compact ? 118 : 314}" text-anchor="middle" fill="rgba(0,48,135,.08)" font-size="${compact ? 64 : 142}" font-family="Noto Serif SC" font-weight="900">浙大</text>
+
+        <ellipse cx="188" cy="${y(440)}" rx="${compact ? 40 : 118}" ry="${compact ? 15 : 44}" fill="url(#greenGrad)" opacity=".68"/>
+        <ellipse cx="70" cy="${y(200)}" rx="${compact ? 22 : 58}" ry="${compact ? 14 : 34}" fill="url(#greenGrad)" opacity=".58"/>
+        <ellipse cx="315" cy="${y(270)}" rx="${compact ? 20 : 50}" ry="${compact ? 14 : 34}" fill="url(#greenGrad)" opacity=".52"/>
+
+        <path d="M188 ${y(36)} L188 ${y(570)}" class="map-road-major"/>
+        <path d="M22 ${y(302)} L354 ${y(302)}" class="map-road-major"/>
+        <path d="M98 ${y(42)} L98 ${y(560)}" class="map-road-minor"/>
+        <path d="M284 ${y(42)} L284 ${y(560)}" class="map-road-minor"/>
+        <path d="M24 ${y(150)} L352 ${y(150)}" class="map-road-minor"/>
+        <path d="M24 ${y(450)} L352 ${y(450)}" class="map-road-minor"/>
+        <path d="M92 ${y(156)} L188 ${y(302)} L286 ${y(156)}" fill="none" stroke="rgba(20,45,80,.48)" stroke-width="${compact ? 2 : 5}"/>
+        <path d="M92 ${y(450)} L188 ${y(302)} L286 ${y(450)}" fill="none" stroke="rgba(20,45,80,.48)" stroke-width="${compact ? 2 : 5}"/>
+
+        <path d="M122 ${y(235)}c40-38 102-17 105 28 3 45-54 76-102 55-42-18-42-61-3-83Z" fill="url(#lakeGrad)" stroke="rgba(100,180,255,.28)" stroke-width="1.5"/>
+        <path d="M135 ${y(252)}h60M126 ${y(270)}h82M142 ${y(288)}h54" stroke="rgba(100,180,255,.14)" stroke-width="1"/>
+        <text x="156" y="${y(268)}" text-anchor="middle" fill="rgba(100,180,255,.48)" font-size="${compact ? 8 : 11}" font-family="Noto Serif SC">启真湖</text>
+
+        <path class="map-building" d="M48 ${y(146)}h94v48H48Z"/><text class="map-label" x="95" y="${y(174)}" text-anchor="middle">图书馆</text>
+        <path class="map-building" d="M244 ${y(154)}c48-22 82 6 76 40-17-16-44-18-75-3Z"/><text class="map-label" x="286" y="${y(182)}" text-anchor="middle">月牙楼</text>
+        <rect class="map-building" x="128" y="${y(448)}" width="112" height="${compact ? 15 : 44}" rx="8"/><text class="map-label" x="184" y="${y(475)}" text-anchor="middle">体艺中心</text>
+        <rect class="map-building" x="143" y="${y(56)}" width="92" height="${compact ? 13 : 38}" rx="8"/><text class="map-label" x="189" y="${y(81)}" text-anchor="middle">行政楼</text>
+        <rect class="map-building" x="42" y="${y(320)}" width="78" height="${compact ? 18 : 52}" rx="8" opacity=".7"/>
+        <rect class="map-building" x="260" y="${y(316)}" width="74" height="${compact ? 18 : 54}" rx="8" opacity=".7"/>
+
+        ${LOCATIONS.map(l => pinSvg(l, compact)).join("")}
+        <g transform="translate(334 ${compact ? 184 : 548})" opacity="${compact ? .45 : 1}">
+          <circle r="18" fill="rgba(7,16,31,.82)" stroke="rgba(245,197,24,.28)"/>
+          <text x="0" y="-7" text-anchor="middle" fill="#f5c518" font-size="10" font-family="Noto Serif SC">N</text>
+          <line x1="0" y1="-4" x2="0" y2="8" stroke="rgba(245,197,24,.42)"/>
+          <line x1="-6" y1="2" x2="6" y2="2" stroke="rgba(245,197,24,.24)"/>
+        </g>
+      `;
+    }
+
+    function pinSvg(l, compact) {
+      const checked = !!STATE.checkins[l.id];
+      const scale = compact ? 0.32 : 1;
+      const x = compact ? l.x : l.x;
+      const y = compact ? Math.max(24, l.y * 0.32 + 18) : l.y;
+      const color = checked ? "#f5c518" : "rgba(245,197,24,.18)";
+      const stroke = checked ? "#f5c518" : "rgba(122,154,191,.72)";
+      return `<g class="pin-group ${checked ? "checked" : ""}" data-loc="${l.id}">
+        ${checked ? `<circle cx="${x}" cy="${y}" r="${compact ? 12 : 26}" fill="rgba(245,197,24,.12)" filter="url(#softGlow)"/>` : ""}
+        <circle class="pin-ripple" cx="${x}" cy="${y}" r="12" fill="none" stroke="#f5c518" stroke-width="2"/>
+        <circle class="pin-core" cx="${x}" cy="${y}" r="${compact ? 7 : 12}" fill="${color}" stroke="${stroke}" stroke-width="${checked ? 2 : 1.5}"/>
+        <circle cx="${x}" cy="${y}" r="${compact ? 2.2 : 3.5}" fill="${checked ? "#07101f" : "#f5c518"}"/>
+        <text x="${x}" y="${y+4}" text-anchor="middle" font-size="${compact ? 8 : 11}" fill="${checked ? "#07101f" : "#f5c518"}" font-weight="900">${checked ? "✓" : l.letter}</text>
+        ${compact ? "" : `<rect class="pin-label-bg" x="${x-28}" y="${y+17}" width="56" height="17" rx="8"/><text class="pin-label" x="${x}" y="${y+29}" text-anchor="middle">${l.name}</text>`}
+      </g>`;
+    }
+
+    function renderMainChrome() {
+      $("#bottomNav").innerHTML = tabs.map(([id, label, path]) => `<button class="nav-item ${STATE.activeTab===id?"active":""}" data-tab="${id}"><svg viewBox="0 0 24 24"><path d="${path}"/></svg><span>${label}</span></button>`).join("");
+      $("#bottomNav").onclick = e => {
+        const btn = e.target.closest("[data-tab]");
+        if (!btn) return;
+        STATE.activeTab = btn.dataset.tab;
+        renderTabs();
+      };
+    }
+    function renderTabs() {
+      tabs.forEach(([id]) => $(`#tab-${id}`).classList.toggle("hidden", STATE.activeTab !== id));
+      $$(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === STATE.activeTab));
+      if (STATE.activeTab === "profile") renderProfile();
+    }
+
+    function renderMap() {
+      renderMapSvg($("#campusMap"));
+      $("#campusMap").onclick = e => {
+        const g = e.target.closest("[data-loc]");
+        if (g) openLocation(g.dataset.loc);
+      };
+      const current = LOCATIONS.find(l => l.id === STATE.activeSheet) || LOCATIONS.find(l => Object.keys(STATE.checkins).includes(l.id)) || LOCATIONS.find(l => l.id === "admin");
+      $("#mapCharacter").style.left = `${current.x / 375 * 100}%`;
+      $("#mapCharacter").style.top = `${current.y / 620 * 100}%`;
+      $("#mapCharacter").innerHTML = `<span class="bubble">!</span>${characterSvg(32)}`;
+      const count = Object.keys(STATE.checkins).length;
+      $("#progressText").textContent = `已探索 ${count} / 7 处`;
+      $("#progressFill").style.width = `${count / 7 * 100}%`;
+      $("#devPanel").innerHTML = `<h4>模拟打卡</h4>${LOCATIONS.map(l => `<button data-dev="${l.id}"><span>${l.name}</span><b>${STATE.checkins[l.id] ? "✓" : "+"}</b></button>`).join("")}`;
+      $("#devPanel").onclick = e => {
+        const b = e.target.closest("[data-dev]");
+        if (b) beginCheckin(b.dataset.dev);
+      };
+    }
+
+    function openLocation(id) {
+      STATE.activeSheet = id;
+      const loc = LOCATIONS.find(l => l.id === id);
+      const checked = STATE.checkins[id];
+      $("#sheetContent").innerHTML = `
+        <div class="illustration" style="background:${loc.color}">${locationIllustration(loc)}${checked ? stampSvg() : ""}</div>
+        <div class="sheet-body">
+          <div class="title-row"><h2>${loc.name}</h2><p>${loc.en}</p></div>
+          <div class="badge-row"><span class="badge" style="background:${loc.color}">${loc.category}</span>${checked ? `<span class="badge checked">✓ 已打卡 · ${formatTime(checked.time)}</span>` : ""}</div>
+          <p class="desc">${loc.desc}</p>
+          <div class="collapsible" id="triviaCard"><div class="collapsible-head">你知道吗？<span class="arrow">⌄</span></div><div class="collapsible-content">${loc.trivia}</div></div>
+          ${loc.history ? `<div class="history-card"><h4>历史回声 <span class="year">${loc.history.year}</span></h4><p>${loc.history.text}</p><a>查看时间轴 →</a></div>` : ""}
+          <div class="message-wall"><h3 class="serif">来过这里的人说——</h3>${loc.messages.map(m => `<div class="message"><div class="avatar">${m[0]}</div><div><div class="msg-meta">${m[1]} · ${m[2]}</div><p class="msg-text">${m[3]}</p></div></div>`).join("")}<div class="message-input"><input id="wallInput" maxlength="30" placeholder="留下你的一句话..." ${checked ? "" : "disabled"}><button ${checked ? "" : "disabled"}>发布</button></div></div>
+        </div>
+      `;
+      $("#sheetCta").innerHTML = checked
+        ? `<button class="primary-btn" disabled style="background:var(--color-accent)">已打卡 · ${formatTime(checked.time)}</button>`
+        : `<p class="distance">距此约 ${loc.distance}</p><button class="primary-btn" onclick="beginCheckin('${loc.id}')">立即打卡 ✓</button>`;
+      $("#triviaCard").onclick = () => $("#triviaCard").classList.toggle("open");
+      $("#sheetBackdrop").classList.add("open");
+      $("#locationSheet").classList.add("open");
+      renderMap();
+    }
+
+    function closeSheet() {
+      $("#sheetBackdrop").classList.remove("open");
+      $("#locationSheet").classList.remove("open");
+      STATE.activeSheet = null;
+      renderMap();
+    }
+
+    function locationIllustration(loc) {
+      const common = `<svg viewBox="0 0 360 160" width="100%" height="100%">`;
+      const end = `</svg>`;
+      if (loc.id === "qizhen") return common + `<path d="M40 104c70-50 180-32 250 12-68 36-185 38-250-12Z" fill="#A8D4E6"/><path d="M250 55c-20 18-25 42-20 70" stroke="#496b3d" stroke-width="6" fill="none"/><path d="M230 55c40-20 65-8 83 12-38 2-62 9-83-12Z" fill="#6c955c"/><rect x="86" y="95" width="80" height="10" fill="#9b7653"/><text x="24" y="34" font-size="18" font-family="Noto Serif SC">启真湖</text>` + end;
+      if (loc.id === "crescent") return common + `<path d="M70 92c90-70 190-55 230 10-80-28-157-18-230 26Z" fill="#D4C9B0" stroke="#7d6b52"/><path d="M92 94c65-32 128-27 184 4" stroke="#fff" stroke-width="6" fill="none" opacity=".7"/><text x="24" y="34" font-size="18" font-family="Noto Serif SC">月牙楼</text>` + end;
+      if (loc.id === "canteen") return common + `<rect x="70" y="72" width="210" height="58" rx="10" fill="#D4C9B0" stroke="#7d6b52"/><path d="M100 60c-10-16 18-16 8-32M160 60c-10-16 18-16 8-32M220 60c-10-16 18-16 8-32" fill="none" stroke="#C0392B" stroke-width="4"/><text x="24" y="34" font-size="18" font-family="Noto Serif SC">西区食堂</text>` + end;
+      if (loc.id === "sports") return common + `<path d="M52 96c40-42 210-42 256 0v35H52Z" fill="#d0cce6" stroke="#777"/><path d="M82 101h196" stroke="#fff" stroke-width="5"/><text x="24" y="34" font-size="18" font-family="Noto Serif SC">体艺中心</text>` + end;
+      if (loc.id === "dorm") return common + `<rect x="58" y="55" width="70" height="78" fill="#D4C9B0" stroke="#7d6b52"/><rect x="148" y="42" width="70" height="91" fill="#D4C9B0" stroke="#7d6b52"/><rect x="238" y="64" width="64" height="69" fill="#D4C9B0" stroke="#7d6b52"/><circle cx="64" cy="126" r="22" fill="#8ab77b"/><text x="24" y="34" font-size="18" font-family="Noto Serif SC">冬青组团</text>` + end;
+      return common + `<rect x="84" y="64" width="190" height="64" rx="8" fill="#D4C9B0" stroke="#7d6b52"/><path d="M98 64l82-40 82 40" fill="#c5b48f" stroke="#7d6b52"/><path d="M116 128V82M158 128V82M200 128V82M242 128V82" stroke="#fff" stroke-width="5"/><text x="24" y="34" font-size="18" font-family="Noto Serif SC">${loc.name}</text>` + end;
+    }
+    function stampSvg() {
+      return `<svg class="stamp" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="none" stroke="#C9A84C" stroke-width="4"/><circle cx="40" cy="40" r="25" fill="none" stroke="#C9A84C"/><text x="40" y="45" text-anchor="middle" fill="#C9A84C" font-size="14" font-weight="900" font-family="Noto Serif SC">到此一游</text></svg>`;
+    }
+
+    function beginCheckin(id) {
+      STATE.activeSheet = id;
+      $("#checkinMessage").value = "";
+      $("#checkinModal").classList.remove("hidden");
+    }
+    function finishCheckin(message = "") {
+      const id = STATE.activeSheet;
+      if (!id) return;
+      STATE.checkins[id] = { time: new Date().toISOString(), message };
+      $("#checkinModal").classList.add("hidden");
+      closeSheet();
+      renderAll();
+      const loc = LOCATIONS.find(l => l.id === id);
+      const count = Object.keys(STATE.checkins).length;
+      $("#successName").textContent = loc.name;
+      $("#successCount").textContent = `第 ${count} / 7 处`;
+      $("#successFinal").classList.toggle("hidden", count !== 7);
+      $("#successOverlay").classList.remove("hidden");
+      setTimeout(() => $("#successOverlay").classList.add("hidden"), 2000);
+    }
+
+    function renderActivities() {
+      const filters = ["全部","讲座","展览","社团","体育"];
+      $("#activityFilters").innerHTML = filters.map(f => `<button class="filter ${STATE.selectedActivityFilter===f?"active":""}" data-af="${f}">${f}</button>`).join("");
+      $("#activityFilters").onclick = e => { const b=e.target.closest("[data-af]"); if(b){STATE.selectedActivityFilter=b.dataset.af; renderActivities();}};
+      $("#activityList").innerHTML = activities.filter(a => STATE.selectedActivityFilter==="全部" || a[6]===STATE.selectedActivityFilter).map((a,i) => `<article class="activity-card" style="--college:${a[1]}"><button class="heart ${STATE.savedActivities.has(i)?"saved":""}" data-heart="${i}">♥</button><div class="college">${a[0]}</div><h3>${a[2]}</h3><div class="meta">🕒 ${a[3]} · 📍 ${a[4]}</div><p class="summary">${a[5]}</p></article>`).join("");
+      $("#activityList").onclick = e => { const b=e.target.closest("[data-heart]"); if(!b)return; const i=Number(b.dataset.heart); STATE.savedActivities.has(i)?STATE.savedActivities.delete(i):STATE.savedActivities.add(i); renderActivities(); };
+    }
+
+    function renderDiscover() {
+      $("#timeline").innerHTML = timelineEvents.map(e => `<article class="timeline-card"><div class="year-big">${e[0]}</div><hr><h3>${e[1]}</h3><p>${e[2]}</p><svg viewBox="0 0 120 38"><path d="M5 30c20-26 42-8 58-20 18-13 34 4 52 18" fill="none" stroke="#C9A84C" stroke-width="3"/></svg></article>`).join("");
+      const colors = ["#1565C0","#E65100","#2E7D32","#C0392B"];
+      $("#triviaGrid").innerHTML = trivia.map((t,i) => `<div class="trivia-card" style="--c:${colors[i%4]}">${t}</div>`).join("");
+    }
+
+    function productSvg(i) {
+      const shapes = [
+        '<rect x="24" y="20" width="28" height="40" rx="8" fill="#fff" stroke="#1A1A1A"/><path d="M52 30h12c8 0 8 18 0 18H52" fill="none" stroke="#1A1A1A"/><text x="38" y="44" text-anchor="middle" fill="#003F88" font-size="10">130</text>',
+        '<rect x="20" y="12" width="46" height="60" rx="4" fill="#FAF3E0" stroke="#1A1A1A"/><path d="M28 24h30M28 34h22M28 44h26" stroke="#C9A84C"/>',
+        '<path d="M18 42c8-26 52-26 60 0Z" fill="#003F88"/><path d="M20 42h58" stroke="#1A1A1A"/><path d="M38 42c2 16 20 16 22 0" fill="#C9A84C"/>',
+        '<rect x="26" y="20" width="36" height="54" rx="4" fill="#fff4d8" stroke="#1A1A1A"/><path d="M34 20c0-12 20-12 20 0" stroke="#1A1A1A" fill="none"/>'
+      ];
+      return `<svg viewBox="0 0 88 88">${shapes[i%4]}</svg>`;
+    }
+    function renderMerch() {
+      const cats = ["全部","文具","服饰","生活","限定款"];
+      $("#productFilters").innerHTML = cats.map(c => `<button class="filter ${STATE.selectedProductCategory===c?"active":""}" data-pf="${c}">${c}</button>`).join("");
+      $("#productFilters").onclick = e => { const b=e.target.closest("[data-pf]"); if(b){STATE.selectedProductCategory=b.dataset.pf; renderMerch();}};
+      $("#productGrid").innerHTML = products.filter(p => STATE.selectedProductCategory==="全部" || p[0]===STATE.selectedProductCategory).map((p,i) => `<article class="product-card"><div class="product-illus">${productSvg(i)}<span class="cat-badge">${p[0]}</span></div><div class="product-info"><h3>${p[1]}</h3><p class="price">${p[2]}</p><button class="outline-btn small-btn" data-product="${products.indexOf(p)}">了解详情</button></div></article>`).join("");
+      $("#productGrid").onclick = e => { const b=e.target.closest("[data-product]"); if(b) openProduct(Number(b.dataset.product)); };
+    }
+    function openProduct(i) {
+      const p = products[i];
+      $("#productSheetContent").innerHTML = `<div style="display:grid;place-items:center;height:150px;border-radius:18px;background:#fbf3e5">${productSvg(i)}</div><h2 class="serif">${p[1]}</h2><p class="price">${p[2]}</p><p style="line-height:1.7">${p[3]}。这是一件结合浙大视觉符号、紫金港校园记忆与日常使用场景的文创产品，适合作为纪念收藏或赠礼。</p><button class="primary-btn" disabled style="width:100%;background:#bbb">购买</button><p style="text-align:center;color:var(--color-muted);font-size:12px;">购买渠道即将上线</p>`;
+      $("#productSheet").classList.remove("hidden");
+    }
+
+    function renderProfile() {
+      $("#profileAvatar").innerHTML = characterSvg(42);
+      $("#profileName").textContent = STATE.user.nickname || "浙大探索者";
+      renderMapSvg($("#miniMap"), true);
+      const count = Object.keys(STATE.checkins).length;
+      $("#profileSummary").textContent = `已探索 ${count} / 7 处地点`;
+      const records = Object.entries(STATE.checkins);
+      $("#recordList").innerHTML = records.length ? records.map(([id, c]) => { const l=LOCATIONS.find(x=>x.id===id); return `<div class="record" data-record="${id}"><span class="record-dot"></span><div><b>${l.name}</b><div class="msg-meta">${formatTime(c.time)}</div><p class="msg-text">${c.message || "没有留言"}</p></div></div>`; }).join("") : `<div class="empty-state">还没有打卡记录</div>`;
+      $("#recordList").onclick = e => { const r=e.target.closest("[data-record]"); if(r){ STATE.activeTab="map"; renderTabs(); openLocation(r.dataset.record); } };
+      $("#archiveSection").innerHTML = count ? `<div class="archive-scroll"><div class="paper-thumb"><b>浙大一日报</b><hr><p>${new Date().toLocaleDateString("zh-CN")}</p><p>已收录 ${count} 条校园新闻</p></div></div>` : `<div class="empty-state">📰<br>尚未生成报纸<br><a onclick="STATE.activeTab='map';renderTabs()">去探索</a></div>`;
+      $("#collectionList").innerHTML = STATE.savedActivities.size ? Array.from(STATE.savedActivities).map(i => `<p>${activities[i][2]}</p>`).join("") : "还没有收藏，去活动页点亮爱心吧";
+    }
+
+    function renderNewspaper() {
+      const entries = Object.entries(STATE.checkins).map(([id, c]) => ({ loc: LOCATIONS.find(l=>l.id===id), check: c }));
+      const count = entries.length;
+      const date = new Date().toLocaleDateString("zh-CN", { year:"numeric", month:"long", day:"numeric", weekday:"long" });
+      let body = "";
+      if (!count) {
+        body = `<div class="blank-paper"><div><svg width="70" height="70" viewBox="0 0 80 80"><rect x="16" y="10" width="48" height="60" fill="none" stroke="#888" stroke-width="3"/><path d="M25 25h30M25 37h22M25 49h28" stroke="#888"/></svg><h3>今日尚未出发</h3><p>走进紫金港，开始你的第一条新闻</p></div></div>`;
+      } else {
+        const story = e => `<section class="paper-section"><div class="column-label">头版头条</div><h2 class="headline">${e.loc.name}</h2><div class="byline">本报记者 ${STATE.user.nickname} ${formatTime(e.check.time)}</div><p class="paper-text">${e.loc.desc}</p></section>`;
+        body += story(entries[0]);
+        if (count <= 2) body += `<div class="blank-paper" style="min-height:90px;margin-top:12px;">· 待续 ·</div>`;
+        if (count >= 3) body += `<div class="paper-grid-2">${entries.slice(1, Math.min(count,3)).map(e => `<section class="paper-section"><div class="column-label">校园短讯</div><h3>${e.loc.name}</h3><div class="byline">${formatTime(e.check.time)}</div><p class="paper-text">${e.loc.desc}</p></section>`).join("")}</div>`;
+        if (count >= 6) body += `<div class="paper-grid-3">${entries.slice(3,6).map(e => `<section class="paper-section"><div class="column-label">快讯</div><h3>${e.loc.name}</h3><p class="paper-text">${e.loc.desc}</p></section>`).join("")}</div>`;
+        if (count >= 7) body += `<section class="paper-section"><div class="column-label">今日特写</div><p class="paper-text">今天，${STATE.user.nickname}从${entries[0].loc.name}出发，经过${entries[1].loc.name}，最终到达${entries[6].loc.name}。这条路线全长约3.2公里，历时一个下午。每一处地点，都在今天的${new Date().toLocaleDateString("zh-CN")}留下了印记。紫金港的路不算长，但足够让一个人和这所学校真正相遇。</p></section>`;
+      }
+      $("#newspaperCard").innerHTML = `<header class="masthead"><h1>浙大一日报</h1><p class="en">ZHEJIANG UNIVERSITY DAILY</p><div class="double-rule"></div><p class="date-line">${date} 第${count}版</p><p class="quote">铁肩担道义，妙手著文章</p><div class="double-rule"></div></header>${body}${redStamp()}<footer class="paper-footer"><span>浙大一日报 · 纪念邵飘萍先生</span><span>1897 — 2027</span></footer>`;
+      $("#newspaperOverlay").classList.remove("hidden");
+    }
+    function redStamp() {
+      return `<svg class="red-stamp" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="none" stroke="#C0392B" stroke-width="4"/><circle cx="40" cy="40" r="25" fill="none" stroke="#C0392B"/><text x="40" y="36" text-anchor="middle" fill="#C0392B" font-size="9">浙江大学</text><text x="40" y="51" text-anchor="middle" fill="#C0392B" font-size="14" font-weight="900">到此一游</text></svg>`;
+    }
+
+
+    function renderMapSvg(target, compact = false) {
+      const light = STATE.theme === "light";
+      const map = light ? {
+        groundA:"#f8fbfd", groundB:"#dfeef7",
+        lakeA:"#8ed3f4", lakeB:"#5eb4df", lakeC:"#d7f1fb",
+        buildingA:"#ffffff", buildingB:"#d8e8f3",
+        greenA:"#bfe2c9", greenB:"#85bea0",
+        major:"rgba(74, 122, 168, .46)", minor:"rgba(111, 157, 192, .36)", path:"rgba(111, 157, 192, .24)",
+        lakeLine:"rgba(0, 74, 152, .18)", lakeText:"rgba(0, 74, 152, .42)",
+        compassFill:"rgba(255,255,255,.78)", compassStroke:"rgba(0,74,152,.18)"
+      } : {
+        groundA:"#0f1e36", groundB:"#07101f",
+        lakeA:"#0a4080", lakeB:"#062855", lakeC:"#041830",
+        buildingA:"#1a2e50", buildingB:"#112040",
+        greenA:"#1a3d28", greenB:"#0f2418",
+        major:"rgba(30, 60, 100, .8)", minor:"rgba(20, 45, 80, .68)", path:"rgba(20,45,80,.5)",
+        lakeLine:"rgba(100,180,255,.15)", lakeText:"rgba(100,180,255,.45)",
+        compassFill:"rgba(7,16,31,.82)", compassStroke:"rgba(245,197,24,.28)"
+      };
+      target.setAttribute("viewBox", "0 0 800 600");
+      target.setAttribute("preserveAspectRatio", "xMidYMid meet");
+      target.innerHTML = `
+        <defs>
+          <radialGradient id="groundGrad" cx="50%" cy="45%" r="75%"><stop offset="0%" stop-color="${map.groundA}"/><stop offset="100%" stop-color="${map.groundB}"/></radialGradient>
+          <radialGradient id="lakeGrad" cx="50%" cy="45%" r="58%"><stop offset="0%" stop-color="${map.lakeA}" stop-opacity=".95"/><stop offset="62%" stop-color="${map.lakeB}" stop-opacity=".86"/><stop offset="100%" stop-color="${map.lakeC}" stop-opacity=".78"/></radialGradient>
+          <linearGradient id="buildingGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${map.buildingA}"/><stop offset="100%" stop-color="${map.buildingB}"/></linearGradient>
+          <linearGradient id="greenGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="${map.greenA}"/><stop offset="100%" stop-color="${map.greenB}"/></linearGradient>
+          <filter id="pinGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect width="800" height="600" fill="url(#groundGrad)"/>
+        <text x="400" y="335" class="watermark" text-anchor="middle">ZJU</text>
+        <path d="M400 0 L400 600" stroke="${map.major}" stroke-width="14"/><path d="M0 300 L800 300" stroke="${map.major}" stroke-width="14"/>
+        <path d="M150 0 L150 600" stroke="${map.minor}" stroke-width="7"/><path d="M650 0 L650 600" stroke="${map.minor}" stroke-width="7"/>
+        <path d="M0 120 L800 120" stroke="${map.minor}" stroke-width="7"/><path d="M0 480 L800 480" stroke="${map.minor}" stroke-width="7"/>
+        <path d="M150 120 L400 300 L650 120" fill="none" stroke="${map.path}" stroke-width="5"/>
+        <path d="M150 480 L400 300 L650 480" fill="none" stroke="${map.path}" stroke-width="5"/>
+        <ellipse cx="420" cy="390" rx="120" ry="45" fill="url(#greenGrad)" opacity=".65"/><ellipse cx="110" cy="250" rx="75" ry="42" fill="url(#greenGrad)" opacity=".55"/><ellipse cx="700" cy="280" rx="70" ry="42" fill="url(#greenGrad)" opacity=".5"/>
+        <path d="M255 245c60-55 150-25 160 35 8 52-68 92-145 65-62-22-72-72-15-100Z" fill="url(#lakeGrad)" stroke="rgba(100,180,255,.28)" stroke-width="1.5"/>
+        <path d="M280 275h90M265 295h120M290 315h75" stroke="${map.lakeLine}" stroke-width="1"/><text x="318" y="298" text-anchor="middle" fill="${map.lakeText}" font-size="10" font-family="Noto Sans SC">Qizhen Lake</text>
+        ${MAP_BACKGROUND_BUILDINGS.map(([x,y,w,h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" class="map-building-bg"/>`).join("")}
+        ${MAP_LOCATIONS.map(l => pinSvg(l, compact)).join("")}
+        <g transform="translate(740 535)"><circle r="18" fill="${map.compassFill}" stroke="${map.compassStroke}"/><text x="0" y="-7" text-anchor="middle" fill="#c59a2d" font-size="10" font-family="Noto Serif SC">N</text><line x1="0" y1="-4" x2="0" y2="8" stroke="rgba(197,154,45,.42)"/><line x1="-6" y1="2" x2="6" y2="2" stroke="rgba(197,154,45,.24)"/></g>`;
+    }
+
+    function pinSvg(l) {
+      const checked = !!STATE.checkins[l.id];
+      const color = CATEGORY_COLORS[l.category];
+      const footprint = MAP_FOOTPRINTS[l.id];
+      const neutralStroke = STATE.theme === "light" ? "rgba(0,74,152,.18)" : "rgba(30,60,100,.8)";
+      return `<g class="loc-group ${checked ? "checked" : ""}" data-loc="${l.id}">
+        ${footprint ? `<rect x="${footprint[0]}" y="${footprint[1]}" width="${footprint[2]}" height="${footprint[3]}" rx="3" class="interactive-building" fill="${checked ? `${color}22` : "url(#buildingGrad)"}" stroke="${checked ? color : neutralStroke}"/>` : ""}
+        ${checked ? `<circle cx="${l.x}" cy="${l.y}" r="28" fill="${color}12" filter="url(#softGlow)"/><circle cx="${l.x}" cy="${l.y}" r="22" fill="none" stroke="${color}" stroke-width="1.4" opacity=".45"/>` : ""}
+        <circle class="loc-pin" cx="${l.x}" cy="${l.y}" r="${checked ? 12 : 10}" fill="${checked ? color : `${color}33`}" stroke="${color}"/>
+        <circle cx="${l.x}" cy="${l.y}" r="${checked ? 4 : 3}" fill="${checked ? "#07101f" : color}"/>
+        ${checked ? `<text x="${l.x}" y="${l.y + 5}" class="check-mark">?</text>` : ""}
+        <rect class="loc-label-bg" x="${l.x - 54}" y="${l.y - 38}" width="108" height="22" rx="5" stroke="${color}55"/>
+        <text class="loc-label" x="${l.x}" y="${l.y - 22}" fill="${color}">${l.name}</text>
+      </g>`;
+    }
+
+    function applyMapTransform() {
+      const layer = $("#mapLayer");
+      if (layer) layer.style.transform = `translate(${STATE.mapOffsetX}px, ${STATE.mapOffsetY}px) scale(${STATE.mapScale})`;
+    }
+
+    function renderMap() {
+      renderMapSvg($("#campusMap"));
+      $("#campusMap").onclick = e => {
+        const g = e.target.closest("[data-loc]");
+        if (g) openLocation(g.dataset.loc);
+      };
+      const lastId = Object.keys(STATE.checkins).slice(-1)[0];
+      const current = MAP_LOCATIONS.find(l => l.id === STATE.activeSheet) || MAP_LOCATIONS.find(l => l.id === lastId) || MAP_LOCATIONS[0];
+      $("#mapCharacter").style.left = `${current.x / 800 * 100}%`;
+      $("#mapCharacter").style.top = `${current.y / 600 * 100}%`;
+      $("#mapCharacter").innerHTML = `<span class="bubble">!</span>${characterSvg(32)}`;
+      const count = Object.keys(STATE.checkins).filter(id => MAP_LOCATIONS.some(l => l.id === id)).length;
+      $("#progressText").textContent = `${count} / ${MAP_LOCATIONS.length}`;
+      $("#progressFill").style.width = `${count / MAP_LOCATIONS.length * 100}%`;
+      $("#mapLegend").innerHTML = `<div class="map-legend-title">建筑类型</div>${CATEGORY_ORDER.map(key => `<div class="legend-item"><span class="legend-dot" style="--legend-color:${CATEGORY_COLORS[key]}"></span><span>${CATEGORY_LABELS[key]}</span></div>`).join("")}`;
+      $("#devPanel").innerHTML = `<h4>快速打卡</h4>${MAP_LOCATIONS.map(l => `<button data-dev="${l.id}"><span>${l.nameZh}</span><b>${STATE.checkins[l.id] ? "OK" : "+"}</b></button>`).join("")}`;
+      $("#devPanel").onclick = e => {
+        const b = e.target.closest("[data-dev]");
+        if (b) beginCheckin(b.dataset.dev);
+      };
+      applyMapTransform();
+    }
+
+    function openLocation(id) {
+      const loc = MAP_LOCATIONS.find(l => l.id === id);
+      if (!loc) return;
+      STATE.activeSheet = id;
+      const checked = STATE.checkins[id];
+      const color = CATEGORY_COLORS[loc.category];
+      const comments = LOCATION_COMMENTS[loc.id] || [];
+      const illustrationBg = STATE.theme === "light"
+        ? `linear-gradient(135deg, ${color}18, #f8fbfd 48%, #fff8e8)`
+        : `linear-gradient(135deg, ${color}22, rgba(7,16,31,.94))`;
+      $("#sheetContent").innerHTML = `
+        <div class="illustration" style="background:${illustrationBg};">${mapLocationIllustration(loc, color)}${checked ? stampSvg() : ""}</div>
+        <div class="sheet-body">
+          <div class="title-row"><h2>${loc.nameZh}</h2><p>${loc.name}</p></div>
+          <div class="badge-row"><span class="badge" style="color:${color};border-color:${color}55;background:${color}22;">${CATEGORY_LABELS[loc.category]}</span>${checked ? `<span class="badge checked">已打卡 · ${formatTime(checked.time)}</span>` : ""}</div>
+          <p class="desc">${loc.description}</p>
+          <div class="history-card"><h4>地点故事 <span class="year">${loc.established}</span></h4><p>${loc.details}</p></div>
+          <div class="history-card"><h4>你知道吗</h4><p>${loc.fact}</p></div>
+          <div class="message-wall">
+            <h3 class="serif">来过这里的人说</h3>
+            ${comments.map(m => `<div class="message"><div class="avatar">${m[0]}</div><div><div class="msg-meta">${m[1]} · ${m[2]}</div><p class="msg-text">${m[3]}</p></div></div>`).join("")}
+            <div class="message-input"><input maxlength="30" placeholder="${checked ? "留下你的校园一句话..." : "打卡后可以留言"}" ${checked ? "" : "disabled"}><button ${checked ? "" : "disabled"}>发布</button></div>
+          </div>
+        </div>`;
+      $("#sheetCta").innerHTML = checked ? `<button class="primary-btn" disabled style="background:var(--color-accent)">已获得经验 · ${formatTime(checked.time)}</button>` : `<button class="primary-btn" onclick="beginCheckin('${loc.id}')">收集此处经验</button>`;
+      $("#sheetBackdrop").classList.add("open");
+      $("#locationSheet").classList.add("open");
+      renderMap();
+    }
+
+    function mapLocationIllustration(loc, color) {
+      const light = STATE.theme === "light";
+      const skyA = light ? "#f8fbfd" : "#102342";
+      const skyB = light ? "#e7f2f8" : "#07101f";
+      const land = light ? "rgba(197,154,45,.12)" : "rgba(245,197,24,.08)";
+      const route = light ? "rgba(0,74,152,.18)" : "rgba(245,197,24,.18)";
+      const cardFill = light ? "rgba(255,255,255,.78)" : `${color}24`;
+      const title = light ? "#004a98" : "#f5c518";
+      const subtitle = light ? "rgba(23,32,51,.62)" : "rgba(232,223,200,.72)";
+      return `<svg viewBox="0 0 800 260" width="100%" height="100%"><defs><linearGradient id="modalSky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${skyA}"/><stop offset="1" stop-color="${skyB}"/></linearGradient></defs><rect width="800" height="260" fill="url(#modalSky)"/><path d="M0 190c130-42 230-8 350-24 145-20 240-82 450-36v130H0Z" fill="${land}"/><path d="M90 165h620" stroke="${route}" stroke-width="2" stroke-dasharray="10 8"/><rect x="${Math.max(60, Math.min(600, loc.x - 70))}" y="92" width="140" height="72" rx="10" fill="${cardFill}" stroke="${color}"/><circle cx="${Math.max(90, Math.min(710, loc.x))}" cy="88" r="17" fill="${color}" filter="url(#pinGlow)"/><text x="46" y="55" fill="${title}" font-size="24" font-family="Noto Serif SC" font-weight="800">${loc.nameZh}</text><text x="46" y="84" fill="${subtitle}" font-size="15">${loc.name}</text></svg>`;
+    }
+
+    function closeSheet() {
+      $("#sheetBackdrop").classList.remove("open");
+      $("#locationSheet").classList.remove("open");
+      STATE.activeSheet = null;
+      renderMap();
+    }
+
+    function beginCheckin(id) {
+      if (!MAP_LOCATIONS.some(l => l.id === id)) return;
+      STATE.activeSheet = id;
+      finishCheckin("");
+    }
+
+    function finishCheckin(message = "") {
+      const id = STATE.activeSheet;
+      const loc = MAP_LOCATIONS.find(l => l.id === id);
+      if (!loc) return;
+      STATE.checkins[id] = { time: new Date().toISOString(), message };
+      $("#checkinModal").classList.add("hidden");
+      const burstPoint = { x: loc.x, y: loc.y };
+      closeSheet();
+      renderAll();
+      const count = Object.keys(STATE.checkins).filter(key => MAP_LOCATIONS.some(l => l.id === key)).length;
+      showCheckinBurst(loc, count, burstPoint);
+    }
+
+    function showCheckinBurst(loc, count, point) {
+      const layer = $("#checkinBurst");
+      if (!layer) return;
+      const x = `${point.x / 800 * 100}%`;
+      const y = `${point.y / 600 * 100}%`;
+      const colors = ["#f5c518", "#4a9eff", "#4caf7d", "#c084fc", "#fb923c", "#e8dfc8"];
+      const ribbons = Array.from({ length: 18 }, (_, i) => {
+        const angle = i * 20;
+        const dx = Math.cos(angle * Math.PI / 180) * (70 + (i % 3) * 22);
+        const dy = Math.sin(angle * Math.PI / 180) * (48 + (i % 4) * 18);
+        return `<i class="burst-ribbon" style="--x:${x};--y:${y};--w:${18 + (i % 4) * 8}px;--r:${angle}deg;--dx:${dx}px;--dy:${dy}px;--c:${colors[i % colors.length]};"></i>`;
+      }).join("");
+      layer.innerHTML = `${ribbons}<div class="burst-toast" style="--x:${x};--y:${y};">+120 EXP<br><span>${loc.nameZh} ? ${count}/${MAP_LOCATIONS.length}</span></div>`;
+      layer.classList.remove("hidden");
+      clearTimeout(showCheckinBurst.timer);
+      showCheckinBurst.timer = setTimeout(() => {
+        layer.classList.add("hidden");
+        layer.innerHTML = "";
+      }, 1050);
+    }
+
+    function bindMapInteractions() {
+      const stage = $("#mapStage");
+      if (!stage || stage.dataset.bound) return;
+      stage.dataset.bound = "1";
+      stage.addEventListener("wheel", event => {
+        event.preventDefault();
+        STATE.mapScale = Math.min(3, Math.max(.65, STATE.mapScale - event.deltaY * .001));
+        applyMapTransform();
+      }, { passive: false });
+      stage.addEventListener("pointerdown", event => {
+        if (event.target.closest(".loc-group, button")) return;
+        STATE.mapPanning = true;
+        STATE.mapPanStart = { x:event.clientX, y:event.clientY, ox:STATE.mapOffsetX, oy:STATE.mapOffsetY };
+        stage.classList.add("grabbing");
+        stage.setPointerCapture(event.pointerId);
+      });
+      stage.addEventListener("pointermove", event => {
+        if (!STATE.mapPanning || !STATE.mapPanStart) return;
+        STATE.mapOffsetX = STATE.mapPanStart.ox + event.clientX - STATE.mapPanStart.x;
+        STATE.mapOffsetY = STATE.mapPanStart.oy + event.clientY - STATE.mapPanStart.y;
+        applyMapTransform();
+      });
+      const stop = () => {
+        STATE.mapPanning = false;
+        STATE.mapPanStart = null;
+        stage.classList.remove("grabbing");
+      };
+      stage.addEventListener("pointerup", stop);
+      stage.addEventListener("pointerleave", stop);
+    }
+
+    function renderProfile() {
+      $("#profileAvatar").innerHTML = characterSvg(42);
+      $("#profileName").textContent = STATE.user.nickname || "ZJU Explorer";
+      bindThemeSwitcher();
+      applyTheme();
+      renderMapSvg($("#miniMap"), true);
+      const records = Object.entries(STATE.checkins)
+        .map(([id, check]) => ({ loc: MAP_LOCATIONS.find(l => l.id === id) || LOCATIONS.find(l => l.id === id), check, id }))
+        .filter(item => item.loc);
+      $("#profileSummary").textContent = `Visited ${records.length} / ${MAP_LOCATIONS.length} places`;
+      $("#recordList").innerHTML = records.length
+        ? records.map(({ loc, check, id }) => `<div class="record" data-record="${id}"><span class="record-dot"></span><div><b>${loc.nameZh || loc.name}</b><div class="msg-meta">${formatTime(check.time)}</div><p class="msg-text">${check.message || loc.name}</p></div></div>`).join("")
+        : `<div class="empty-state">No check-ins yet</div>`;
+      $("#recordList").onclick = e => {
+        const r = e.target.closest("[data-record]");
+        if (r) { STATE.activeTab = "map"; renderTabs(); openLocation(r.dataset.record); }
+      };
+      $("#archiveSection").innerHTML = records.length
+        ? `<div class="archive-scroll"><div class="paper-thumb"><b>ZJU Daily</b><hr><p>${new Date().toLocaleDateString("zh-CN")}</p><p>${records.length} campus stories collected</p></div></div>`
+        : `<div class="empty-state">No newspaper yet</div>`;
+      $("#collectionList").innerHTML = STATE.savedActivities.size ? Array.from(STATE.savedActivities).map(i => `<p>${activities[i][2]}</p>`).join("") : "No saved activities yet";
+    }
+
+    function renderNewspaper() {
+      const entries = Object.entries(STATE.checkins)
+        .map(([id, check]) => ({ loc: MAP_LOCATIONS.find(l => l.id === id) || LOCATIONS.find(l => l.id === id), check }))
+        .filter(item => item.loc);
+      const count = entries.length;
+      const date = new Date().toLocaleDateString("zh-CN", { year:"numeric", month:"long", day:"numeric", weekday:"long" });
+      let body = "";
+      if (!count) {
+        body = `<div class="blank-paper"><div><svg width="70" height="70" viewBox="0 0 80 80"><rect x="16" y="10" width="48" height="60" fill="none" stroke="#888" stroke-width="3"/><path d="M25 25h30M25 37h22M25 49h28" stroke="#888"/></svg><h3>No journey yet</h3><p>Start from the map and collect your first campus story.</p></div></div>`;
+      } else {
+        const story = e => `<section class="paper-section"><div class="column-label">Campus Headline</div><h2 class="headline">${e.loc.nameZh || e.loc.name}</h2><div class="byline">${STATE.user.nickname || "ZJU Explorer"} · ${formatTime(e.check.time)}</div><p class="paper-text">${e.loc.description || e.loc.desc}</p></section>`;
+        body += story(entries[0]);
+        if (count <= 2) body += `<div class="blank-paper" style="min-height:90px;margin-top:12px;">To be continued</div>`;
+        if (count >= 3) body += `<div class="paper-grid-2">${entries.slice(1, Math.min(count,3)).map(story).join("")}</div>`;
+        if (count >= 6) body += `<div class="paper-grid-3">${entries.slice(3,6).map(e => `<section class="paper-section"><div class="column-label">Brief</div><h3>${e.loc.nameZh || e.loc.name}</h3><p class="paper-text">${e.loc.fact || e.loc.trivia || ""}</p></section>`).join("")}</div>`;
+        if (count >= MAP_LOCATIONS.length) body += `<section class="paper-section"><div class="column-label">Complete Route</div><p class="paper-text">A full Zijingang exploration has been completed today. The route connects ${entries.map(e => e.loc.nameZh || e.loc.name).join(" · ")}.</p></section>`;
+      }
+      $("#newspaperCard").innerHTML = `<header class="masthead"><h1>ZJU Daily</h1><p class="en">ZHEJIANG UNIVERSITY DAILY</p><div class="double-rule"></div><p class="date-line">${date} · Issue ${count}</p><p class="quote">Seeking Truth, Creating the Future</p><div class="double-rule"></div></header>${body}${redStamp()}<footer class="paper-footer"><span>ZJU Daily · Campus Explorer</span><span>1897 - 2027</span></footer>`;
+      $("#newspaperOverlay").classList.remove("hidden");
+    }
+
+    function renderAll() {
+      renderMainChrome(); renderTabs(); renderMap(); renderActivities(); renderDiscover(); renderMerch(); renderProfile();
+    }
+    function formatTime(iso) {
+      return new Date(iso).toLocaleTimeString("zh-CN", { hour:"2-digit", minute:"2-digit" });
+    }
+    function showToast(text) {
+      $("#toast").textContent = text;
+      $("#toast").classList.remove("hidden");
+      clearTimeout(showToast.t);
+      showToast.t = setTimeout(() => $("#toast").classList.add("hidden"), 1800);
+    }
+
+    function applyTheme() {
+      document.body.dataset.theme = STATE.theme;
+      localStorage.setItem("zju-theme", STATE.theme);
+      $$(".theme-choice").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.themeChoice === STATE.theme);
+      });
+    }
+
+    function bindThemeSwitcher() {
+      const choices = $("#themeChoices");
+      if (!choices || choices.dataset.bound) return;
+      choices.dataset.bound = "1";
+      choices.onclick = e => {
+        const btn = e.target.closest("[data-theme-choice]");
+        if (!btn) return;
+        STATE.theme = btn.dataset.themeChoice;
+        applyTheme();
+      };
+    }
+
+    initOnboarding();
+    applyTheme();
+    bindMapInteractions();
+    $("#devBtn").onclick = () => $("#devPanel").classList.toggle("hidden");
+    $("#zoomIn").onclick = () => { STATE.mapScale = Math.min(3, STATE.mapScale + .2); applyMapTransform(); };
+    $("#zoomOut").onclick = () => { STATE.mapScale = Math.max(.65, STATE.mapScale - .2); applyMapTransform(); };
+    $("#resetMap").onclick = () => { STATE.mapScale = 1; STATE.mapOffsetX = 0; STATE.mapOffsetY = 0; applyMapTransform(); };
+    $("#sheetBackdrop").onclick = closeSheet;
+    $("#skipCheckin").onclick = () => finishCheckin("");
+    $("#confirmCheckin").onclick = () => finishCheckin($("#checkinMessage").value.trim());
+    $("#openNewspaper").onclick = renderNewspaper;
+    $("#closeNewspaper").onclick = () => $("#newspaperOverlay").classList.add("hidden");
+    $("#saveNewspaper").onclick = () => window.print();
+    $("#shareNewspaper").onclick = () => showToast("长按图片保存后可分享至朋友圈");
+    $("#productSheet").onclick = e => { if (e.target.id === "productSheet") $("#productSheet").classList.add("hidden"); };
+    $("#editCharacter").onclick = () => { $("#mainApp").classList.add("hidden"); $("#onboarding").classList.remove("hidden"); $("#loginStep").classList.add("hidden"); $("#characterStep").classList.remove("hidden"); setOnStep(2); };
+  </script>
+</body>
+</html>
